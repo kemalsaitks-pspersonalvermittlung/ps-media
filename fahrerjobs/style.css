@@ -185,3 +185,4 @@ footer nav{display:flex;gap:22px;flex-wrap:wrap}
 .job:before,.pk:before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(380px circle at var(--mx) var(--my),rgba(255,194,26,.10),transparent 60%);opacity:0;transition:opacity .3s}
 .job:hover:before,.pk:hover:before{opacity:1}
 @media(prefers-reduced-motion:reduce){.cat video{display:none}.ring{transition:none}}
+.cats-s{padding-top:clamp(36px,5vw,60px)}.cats-s+section{padding-top:clamp(60px,8vw,100px)}
