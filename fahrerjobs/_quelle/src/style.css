@@ -195,3 +195,23 @@ footer nav{display:flex;gap:22px;flex-wrap:wrap}
 .ios>div{background:var(--panel2);border:1px solid var(--line);border-radius:20px;padding:22px;max-width:460px;margin:0 auto;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .ios p{color:#C9D0DA;margin:8px 0 16px}.ios .sh{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:7px;background:#2a3240;color:#5aa9ff;font-weight:900}.ios .btn{width:100%}
 @media(display-mode:standalone){.nav{padding-top:env(safe-area-inset-top)}footer{padding-bottom:calc(30px + env(safe-area-inset-bottom))}}
+/* NEWS */
+.news{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:30px}
+.nw{position:relative;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--r);padding:24px;display:flex;flex-direction:column;gap:10px;transition:border-color .25s,transform .25s}
+.nw:hover{border-color:rgba(255,194,26,.45);transform:translateY(-3px)}
+.nw-m{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--mute);font-weight:700}
+.nw-m span{background:rgba(255,194,26,.12);color:var(--sig);padding:3px 10px;border-radius:999px;letter-spacing:.5px}
+.nw h3{font:800 19px/1.3 "DM Sans";text-transform:none;letter-spacing:0}
+.nw p{margin:0;color:#C9D0DA;font-size:15.5px;flex:1}
+.nw a{color:var(--sig);font-weight:700;font-size:14px;text-decoration:none}.nw a:hover{text-decoration:underline}
+@media(max-width:900px){.news{grid-template-columns:1fr}}
+.lng a{color:#D5DBE4;text-decoration:none;font-weight:700}.lng a:hover{color:var(--sig)}
+/* PARTNER (Werbung) */
+.pts{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.pt{position:relative;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:var(--panel);text-decoration:none;display:flex;flex-direction:column;transition:transform .3s,border-color .3s}
+.pt:hover{transform:translateY(-5px);border-color:var(--sig)}
+.pt-i{height:150px;background:center/cover}.pt-b{padding:20px;display:flex;flex-direction:column;gap:8px}.pt-b img{height:34px;width:auto;object-fit:contain;align-self:flex-start}
+.pt-b p{margin:0;color:#C9D0DA;font-size:15px}.pt .go{color:var(--sig);font-weight:800;font-size:14px}
+.pt .ad{position:absolute;top:12px;left:12px;font:800 11px "DM Sans";letter-spacing:1px;text-transform:uppercase;background:rgba(0,0,0,.65);padding:4px 9px;border-radius:6px}
+@media(max-width:900px){.pts{grid-template-columns:1fr}}
+@media(max-width:900px){.usp[style]{grid-template-columns:1fr!important}}

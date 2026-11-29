@@ -2,7 +2,7 @@
 """Baut fahrerjobs-direkt (statische Seite) aus src/ nach site/."""
 import json, os, shutil, html, datetime, hashlib
 SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "src")
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "site")
+OUT = os.environ.get("FJ_OUT") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "site")
 MEDIA = "https://cdn.jsdelivr.net/gh/kemalsaitks-pspersonalvermittlung/ps-media@main/"
 SITE = "https://www.fahrerjobs-direkt.de/"
 MAIL = "info@ps-personalvermittlung.de"
@@ -10,6 +10,22 @@ TEL = "+49 173 9505568"
 WA = "https://wa.me/491739505568"
 JOBS = json.load(open(f"{SRC}/jobs.json", encoding="utf8"))
 CFG = json.load(open(f"{SRC}/config.json", encoding="utf8"))
+NEWS = sorted(json.load(open(f"{SRC}/news.json", encoding="utf8")), key=lambda n: n["datum"], reverse=True)
+PARTNER = json.load(open(f"{SRC}/partner.json", encoding="utf8"))
+TODAY = datetime.date.today()
+WERBUNG_AKTIV = TODAY >= datetime.date.fromisoformat(CFG["werbung"]["start"])
+LANGS = ["de","en","pl","ro","sq","bs"]
+LNAME = {"de":"Deutsch","en":"English","pl":"Polski","ro":"Română","sq":"Shqip","bs":"BHS"}
+def up(h):
+    for a in ('style.css','fonts/','manifest.webmanifest','icons/'):
+        h = h.replace(f'href="{a}', f'href="../{a}')
+    return h
+def hreflang(path_de="index.html"):
+    out = f'<link rel="alternate" hreflang="de" href="{SITE}">' + "".join(f'<link rel="alternate" hreflang="{l}" href="{SITE}{l}/">' for l in LANGS[1:])
+    return out + f'<link rel="alternate" hreflang="x-default" href="{SITE}">'
+def fmt_d(d): y,m,t = d.split("-"); return f"{t}.{m}.{y}"
+def news_cards(items, p=""):
+    return "".join(f'''<article class="nw rv"><div class="nw-m"><time datetime="{n["datum"]}">{fmt_d(n["datum"])}</time><span>{E(n["tag"])}</span></div><h3>{E(n["titel"])}</h3><p>{E(n["text"])}</p><a href="{E(n["url"])}" target="_blank" rel="noopener nofollow">Quelle: {E(n["quelle"])} ↗</a></article>''' for n in items)
 E = html.escape
 VER = hashlib.md5((open(f"{SRC}/style.css","rb").read()+open(f"{SRC}/app.js","rb").read())).hexdigest()[:8]
 
@@ -27,7 +43,7 @@ def nav(prefix=""):
     return f'''<header class="nav" id="nav"><div class="w">
 <a class="logo" href="{p}index.html" aria-label="Fahrerjobs direkt – Startseite">{LOGO}<b>FAHRERJOBS</b><i>DIREKT</i></a>
 <button class="burger" id="burger" aria-label="Menü öffnen" aria-expanded="false" aria-controls="menu"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
-<nav id="menu"><a href="{p}index.html#jobs">Jobs</a><a href="{p}index.html#bewerben">Für Fahrer</a><a href="{p}arbeitgeber.html">Für Arbeitgeber</a><a href="{p}arbeitgeber.html#preise">Preise</a><button class="inst" type="button" data-inst hidden>App laden</button><a class="btn y" href="{p}arbeitgeber.html#anzeige">Stellenanzeige aufgeben</a></nav>
+<nav id="menu"><a href="{p}index.html#jobs">Jobs</a><a href="{p}index.html#bewerben">Für Fahrer</a><a href="{p}arbeitgeber.html">Für Arbeitgeber</a><a href="{p}arbeitgeber.html#preise">Preise</a><a href="{p}news.html">News</a><button class="inst" type="button" data-inst hidden>App laden</button><a class="btn y" href="{p}arbeitgeber.html#anzeige">Stellenanzeige aufgeben</a></nav>
 </div></header>'''
 
 def foot(p=""):
@@ -36,7 +52,7 @@ def foot(p=""):
 <p style="max-width:420px">Das Stellenportal nur für Berufskraftfahrer – LKW, Bus und Zustellung. Ein Angebot von PS Personalvermittlung, Sulzfeld.</p>
 <p>© {y} PS Personalvermittlung · Inhaber Kemalj Sait</p></div>
 <div><nav><a href="{p}index.html#jobs">Jobs</a><a href="{p}arbeitgeber.html">Arbeitgeber</a><a href="{p}impressum.html">Impressum</a><a href="{p}datenschutz.html">Datenschutz</a><a href="{p}agb.html">AGB</a><a href="https://www.ps-personalvermittlung.de/">PS Personalvermittlung</a></nav>
-<p><a href="tel:{TEL.replace(' ','')}">{TEL}</a> · <a href="mailto:{MAIL}">{MAIL}</a></p></div></div></footer>
+<p><a href="tel:{TEL.replace(' ','')}">{TEL}</a> · <a href="mailto:{MAIL}">{MAIL}</a></p><p class="lng">{" · ".join(f'<a href="{p}{"" if l=="de" else l+"/"}index.html" hreflang="{l}">{LNAME[l]}</a>' for l in LANGS)}</p></div></div></footer>
 <div class="ios" id="iosHint" hidden role="dialog" aria-label="App installieren"><div><b>App auf den Home-Bildschirm</b><p>Tippe unten auf <span class="sh" aria-label="Teilen">⬆︎</span> <b>Teilen</b> und dann auf <b>„Zum Home-Bildschirm“</b>.</p><button type="button" class="btn y" id="iosOk">Verstanden</button></div></div>
 <script>window.SWP="{p}";</script><script src="{p}app.js?v={VER}"></script></body></html>'''
 
@@ -80,7 +96,7 @@ I18N = {
 def index():
     p = CFG["preise"]
     stats_jobs = len(JOBS)
-    return head("Fahrerjobs direkt – LKW-, Bus- und Zustellfahrer-Jobs | Nur Fahrer", "Das Jobportal nur für Berufskraftfahrer: LKW CE, Bus D, Zustellung. Bewerben in 60 Sekunden per Handy – kostenlos, ohne Konto. Für Arbeitgeber: Stellenanzeige ab "+p["start"]["preis"]+" €.") + nav() + f'''
+    return head("Fahrerjobs direkt – LKW-, Bus- und Zustellfahrer-Jobs | Nur Fahrer", "Das Jobportal nur für Berufskraftfahrer: LKW CE, Bus D, Zustellung. Bewerben in 60 Sekunden per Handy – kostenlos, ohne Konto. Für Arbeitgeber: Stellenanzeige ab "+p["start"]["preis"]+" €.", "", hreflang()) + nav() + f'''
 <main>
 <section class="hero"><video autoplay muted loop playsinline preload="metadata" poster="{MEDIA}lkw.jpg"><source src="{MEDIA}lkw.mp4" type="video/mp4"></video><div class="road" aria-hidden="true"></div>
 <div class="w">
@@ -103,6 +119,13 @@ def index():
 <input class="search" id="q" type="search" placeholder="Ort, Land oder Stichwort …" aria-label="Jobs durchsuchen"></div>
 <div class="jobs" id="joblist"></div>
 </div></section>
+
+{partner_block()}
+<section class="news-s" style="padding-top:0"><div class="w">
+<div class="eye rv">Aktuell</div><h2 class="rv">Was Fahrer <em>wissen müssen.</em></h2>
+<p class="lead rv" style="margin-top:18px">Maut, Führerschein, Visum, Arbeitsmarkt – täglich geprüft, kurz erklärt, mit Quelle.</p>
+<div class="news">{news_cards(NEWS[:3])}</div>
+<p class="rv" style="margin-top:26px"><a class="btn o" href="news.html">Alle Meldungen →</a></p></div></section>
 
 <section style="padding-top:0"><div class="w">
 <div class="eye rv">Warum hier</div><h2 class="rv">Gebaut für Fahrer. <em>Nicht für Lebensläufe.</em></h2>
@@ -141,6 +164,17 @@ def index():
 </main>
 <script>window.JOBS={json.dumps(JOBS,ensure_ascii=False)};window.I18N={json.dumps(I18N,ensure_ascii=False)};</script>''' + foot()
 
+def spot_card():
+    if not WERBUNG_AKTIV: return ""
+    w = CFG["werbung"]
+    return f'''<div class="abo spot rv"><div class="abo-l"><span class="tag">Werbung für Arbeitgeber</span><h3>Als Top-Arbeitgeber <em>sichtbar.</em></h3><p class="lead">{E(w["kurz"])}</p></div>
+<div class="abo-r"><span class="nm">{w["name"]}</span><div class="pz"><b>{w["preis"]} €</b><s>{w["regulaer"]} €</s><span>pro Monat</span></div><ul>{"".join(f"<li>{E(f)}</li>" for f in w["features"])}</ul><a class="btn y" href="arbeitgeber.html?paket=werbung#anzeige">Spotlight buchen</a></div></div>'''
+
+def partner_block(p=""):
+    if not (WERBUNG_AKTIV and PARTNER): return ""
+    cards = "".join(f'''<a class="pt rv" href="{E(x["link"])}" target="_blank" rel="noopener sponsored"><span class="ad">Anzeige</span><div class="pt-i" style="background-image:url('{E(x["bild"])}')"></div><div class="pt-b"><img src="{E(x["logo"])}" alt="{E(x["name"])}"><b>{E(x["name"])}</b><p>{E(x["text"])}</p><span class="go">Zu den Stellen →</span></div></a>''' for x in PARTNER[:3])
+    return f'<section class="pt-s" style="padding-top:0"><div class="w"><div class="eye rv">Top-Arbeitgeber</div><div class="pts">{cards}</div></div></section>'
+
 def pricing():
     p = CFG["preise"]; out = '<div class="pr">'
     for key in ("start","plus","premium"):
@@ -157,13 +191,14 @@ def pricing():
 <div class="bp-g"><div><small>Führerschein</small><b>CE · Code 95</b></div><div><small>Erfahrung</small><b>8 Jahre</b></div><div><small>Deutsch</small><b>A2</b></div><div><small>Region</small><b>Polen</b></div></div>
 <div class="bp-f"><div class="ring" style="--p:92"><span>92 %</span></div><p>Passt zu Ihrer Stelle:<br><b>Nahverkehr · Planensattel</b></p></div></div></div></div>
 <div class="abo-r"><span class="nm">{a["name"]}</span><div class="pz"><b>{a["preis"]} €</b><s>{a["regulaer"]} €</s><span>pro Monat</span></div><ul>{"".join(f"<li>{E(f)}</li>" for f in a["features"])}</ul><a class="btn y" href="arbeitgeber.html?paket=abo#anzeige">Fahrer-Pool buchen</a></div></div>
-<p class="vat rv">{E(CFG["preishinweis"])}</p>'''
+{spot_card()}<p class="vat rv">{E(CFG["preishinweis"])}</p>'''
     return out
 
 # ---------------- Arbeitgeberseite ----------------
 def arbeitgeber():
     p = CFG["preise"]
     pk_opts = "".join(f'<option value="{k}">{p[k]["name"]} – {p[k]["preis"]} €{" / Monat" if k=="abo" else ""}</option>' for k in ("start","plus","premium","abo"))
+    if WERBUNG_AKTIV: pk_opts += f'<option value="werbung">{CFG["werbung"]["name"]} – {CFG["werbung"]["preis"]} € / Monat</option>'
     return head("Fahrer finden – Stellenanzeige aufgeben | Fahrerjobs direkt", "Stellenanzeige für LKW-, Bus- und Zustellfahrer aufgeben: nur Fahrer als Zielgruppe, mit Logo, Google for Jobs und Fahrer-Pool mit geprüften Blindprofilen.", "arbeitgeber.html") + nav() + f'''
 <main><section class="ph"><div class="w"><div class="crumb"><a href="index.html">Start</a> / Arbeitgeber</div><div class="eye">Für Arbeitgeber</div>
 <h1>Fahrer finden.<br><em>Ohne Umwege.</em></h1><p class="lead" style="margin-top:22px">Ihre Anzeige erreicht ausschließlich Berufskraftfahrer aus der EU und dem Westbalkan. Kein Streuverlust, keine Bürobewerber.</p></div></section>
@@ -196,7 +231,7 @@ def arbeitgeber():
 <button class="btn y" type="submit">Weiter zur Zahlung →</button>
 <p class="note">Sichere Zahlung per Visa, Mastercard, Apple Pay, Google Pay oder PayPal.</p></form>
 </div></section></main>
-<script>window.PAY={json.dumps(CFG["zahlungslinks"])};window.PREISE={json.dumps({k:{"name":v["name"],"preis":v["preis"]} for k,v in CFG["preise"].items()},ensure_ascii=False)};</script>''' + foot()
+<script>window.PAY={json.dumps(CFG["zahlungslinks"])};window.PREISE={json.dumps(preise_js(),ensure_ascii=False)};</script>''' + foot()
 
 def danke(kind):
     if kind == "fahrer":
@@ -204,7 +239,7 @@ def danke(kind):
     else:
         body = '''<div class="eye">Fast geschafft</div><h1>Jetzt <em>bezahlen.</em></h1><p class="lead" style="margin-top:22px" id="pmsg">Ihre Anzeige ist bei uns angekommen. Mit der Zahlung wird sie zur Freischaltung vorgemerkt.</p>
 <p style="margin-top:30px" id="pbox"></p><p class="note" style="margin-top:18px">Sie erhalten die Rechnung per E-Mail. Fragen: '''+TEL+''' · '''+MAIL+'''</p>'''
-    return head("Danke | Fahrerjobs direkt", "Vielen Dank.", f"danke-{kind}.html", '<meta name="robots" content="noindex">') + nav() + f'<main><section class="ph" style="min-height:80vh"><div class="w">{body}</div></section></main><script>window.PAY={json.dumps(CFG["zahlungslinks"])};window.PREISE={json.dumps({k:{"name":v["name"],"preis":v["preis"]} for k,v in CFG["preise"].items()},ensure_ascii=False)};</script>' + foot()
+    return head("Danke | Fahrerjobs direkt", "Vielen Dank.", f"danke-{kind}.html", '<meta name="robots" content="noindex">') + nav() + f'<main><section class="ph" style="min-height:80vh"><div class="w">{body}</div></section></main><script>window.PAY={json.dumps(CFG["zahlungslinks"])};window.PREISE={json.dumps(preise_js(),ensure_ascii=False)};</script>' + foot()
 
 # ---------------- Stellen-Einzelseiten (Google for Jobs) ----------------
 def jobpage(j):
@@ -232,10 +267,73 @@ def legal(key):
     t = LEGAL[key]
     return head(t["title"]+" | Fahrerjobs direkt", t["title"]+" von Fahrerjobs direkt (PS Personalvermittlung).", f"{key}.html") + nav() + f'<main><section class="ph"><div class="w"><div class="eye">Rechtliches</div><h1>{E(t["title"])}</h1></div></section><div class="w legal">{t["html"]}</div></main>' + foot()
 
+
+# ---------------- Sprachseiten für Fahrer ----------------
+LP = {
+ "en":{"title":"Driver jobs in Germany – C+E, bus, delivery | Fahrerjobs direkt","desc":"Jobs for professional drivers in Germany: C+E truck, D bus, delivery. Apply in 60 seconds – free, no account.",
+  "eye":"Drivers only · Truck · Bus · Delivery","h1":["Work in Germany.","Direct."],"lead":"Direct employment with a German employer – no temp agency. Every job shows what matters right away: licence, route, home time, vehicle.",
+  "cta":["Show jobs →","Apply now"],"why":[["Contract with the employer","You don't work through a temp agency – you sign directly with the German company."],["Free for drivers","You pay nothing – not for applying, not for placement."],["Help with visa & papers","We help with documents, visa, licence recognition and Code 95."]],
+  "jobs":"Current jobs","note":"Job descriptions are in German. Questions? Message us on WhatsApp.","apply":["Apply in 60 seconds","No account, no password. We'll get back to you via WhatsApp or phone."],
+  "lbl":{"lic":"Licence","tour":"Route","home":"Home time","veh":"Vehicle","go":"Details & apply","top":"TOP JOB"},"geo":"For drivers who live in or are citizens of the EU or the Western Balkans.","wa":"Message us on WhatsApp"},
+ "pl":{"title":"Praca dla kierowców w Niemczech – C+E, autobus, dostawy | Fahrerjobs direkt","desc":"Oferty pracy dla zawodowych kierowców w Niemczech: ciężarówka C+E, autobus D, dostawy. Zgłoszenie w 60 sekund – bezpłatnie, bez konta.",
+  "eye":"Tylko dla kierowców · Ciężarówka · Autobus · Dostawy","h1":["Praca w Niemczech.","Bezpośrednio."],"lead":"Zatrudnienie bezpośrednio u niemieckiego pracodawcy – bez agencji pracy tymczasowej. Każda oferta od razu pokazuje to, co ważne: prawo jazdy, trasę, powroty do domu i pojazd.",
+  "cta":["Pokaż oferty →","Wyślij zgłoszenie"],"why":[["Umowa z pracodawcą","Nie pracujesz przez agencję pracy tymczasowej – umowę podpisujesz bezpośrednio z niemiecką firmą."],["Bezpłatnie dla kierowców","Nie płacisz nic – ani za zgłoszenie, ani za pośrednictwo."],["Pomoc na starcie","Pomagamy w dokumentach i w pierwszych krokach w Niemczech."]],
+  "jobs":"Aktualne oferty","note":"Opisy ofert są po niemiecku. Pytania? Napisz do nas na WhatsApp.","apply":["Zgłoszenie w 60 sekund","Bez konta i bez hasła. Odezwiemy się przez WhatsApp lub telefonicznie."],
+  "lbl":{"lic":"Prawo jazdy","tour":"Trasa","home":"Powrót do domu","veh":"Pojazd","go":"Szczegóły i zgłoszenie","top":"TOP"},"geo":"Dla kierowców mieszkających w UE lub na Bałkanach Zachodnich albo mających ich obywatelstwo.","wa":"Napisz na WhatsApp"},
+ "ro":{"title":"Locuri de muncă pentru șoferi în Germania – C+E, autobuz, livrări | Fahrerjobs direkt","desc":"Oferte pentru șoferi profesioniști în Germania: camion C+E, autobuz D, livrări. Candidezi în 60 de secunde – gratuit, fără cont.",
+  "eye":"Doar pentru șoferi · Camion · Autobuz · Livrări","h1":["Muncă în Germania.","Direct."],"lead":"Angajare directă la un angajator german – fără agenție de muncă temporară. Fiecare ofertă îți arată imediat ce contează: permisul, traseul, întoarcerea acasă și vehiculul.",
+  "cta":["Arată ofertele →","Trimite candidatura"],"why":[["Contract cu angajatorul","Nu lucrezi prin agenție de muncă temporară – semnezi contractul direct cu firma germană."],["Gratuit pentru șoferi","Nu plătești nimic – nici pentru candidatură, nici pentru intermediere."],["Sprijin la început","Te ajutăm cu documentele și cu primii pași în Germania."]],
+  "jobs":"Oferte actuale","note":"Descrierile ofertelor sunt în germană. Întrebări? Scrie-ne pe WhatsApp.","apply":["Candidatură în 60 de secunde","Fără cont, fără parolă. Te contactăm pe WhatsApp sau telefonic."],
+  "lbl":{"lic":"Permis","tour":"Traseu","home":"Acasă","veh":"Vehicul","go":"Detalii și candidatură","top":"TOP"},"geo":"Pentru șoferi care locuiesc în UE sau în Balcanii de Vest ori au cetățenia acestor țări.","wa":"Scrie-ne pe WhatsApp"},
+ "sq":{"title":"Punë për shoferë në Gjermani – C+E, autobus, shpërndarje | Fahrerjobs direkt","desc":"Oferta pune për shoferë profesionistë në Gjermani: kamion C+E, autobus D, shpërndarje. Apliko në 60 sekonda – falas, pa llogari.",
+  "eye":"Vetëm për shoferë · Kamion · Autobus · Shpërndarje","h1":["Punë në Gjermani.","Direkt."],"lead":"Punësim direkt te një punëdhënës gjerman – pa agjenci pune të përkohshme. Çdo ofertë tregon menjëherë atë që ka rëndësi: patentën, linjën, kthimin në shtëpi dhe mjetin.",
+  "cta":["Shiko ofertat →","Apliko tani"],"why":[["Kontratë me punëdhënësin","Nuk punon përmes agjencisë – kontratën e nënshkruan direkt me firmën gjermane."],["Falas për shoferët","Nuk paguan asgjë – as për aplikimin, as për ndërmjetësimin."],["Ndihmë për vizën","Të ndihmojmë me dokumentet, vizën, njohjen e patentës dhe Kodin 95."]],
+  "jobs":"Ofertat aktuale","note":"Përshkrimet e ofertave janë në gjermanisht. Pyetje? Na shkruaj në WhatsApp.","apply":["Apliko në 60 sekonda","Pa llogari, pa fjalëkalim. Të kontaktojmë në WhatsApp ose me telefon."],
+  "lbl":{"lic":"Patenta","tour":"Linja","home":"Kthimi në shtëpi","veh":"Mjeti","go":"Detajet dhe aplikimi","top":"TOP"},"geo":"Për shoferë që jetojnë në BE ose në Ballkanin Perëndimor ose kanë shtetësinë e këtyre vendeve.","wa":"Na shkruaj në WhatsApp"},
+ "bs":{"title":"Posao za vozače u Njemačkoj – C+E, autobus, dostava | Fahrerjobs direkt","desc":"Ponude za profesionalne vozače u Njemačkoj: kamion C+E, autobus D, dostava. Prijava za 60 sekundi – besplatno, bez naloga.",
+  "eye":"Samo za vozače · Kamion · Autobus · Dostava","h1":["Posao u Njemačkoj.","Direktno."],"lead":"Direktno zaposlenje kod njemačkog poslodavca – bez agencije za privremeno zapošljavanje. Svaka ponuda odmah pokazuje ono što je važno: vozačku, turu, povratak kući i vozilo.",
+  "cta":["Prikaži ponude →","Prijavi se"],"why":[["Ugovor s poslodavcem","Ne radiš preko agencije – ugovor potpisuješ direktno s njemačkom firmom."],["Besplatno za vozače","Ne plaćaš ništa – ni prijavu, ni posredovanje."],["Pomoć oko vize","Pomažemo s dokumentima, vizom, priznavanjem vozačke i Kodom 95."]],
+  "jobs":"Aktuelne ponude","note":"Opisi ponuda su na njemačkom. Pitanja? Piši nam na WhatsApp.","apply":["Prijava za 60 sekundi","Bez naloga, bez lozinke. Javljamo se preko WhatsAppa ili telefonom."],
+  "lbl":{"lic":"Vozačka","tour":"Tura","home":"Povratak kući","veh":"Vozilo","go":"Detalji i prijava","top":"TOP"},"geo":"Za vozače koji žive u EU ili na Zapadnom Balkanu ili imaju državljanstvo tih zemalja.","wa":"Piši nam na WhatsApp"}}
+
+def langpage(l):
+    t = LP[l]
+    h = head(t["title"], t["desc"], f"{l}/", hreflang()).replace('<html lang="de">', f'<html lang="{l}">')
+    return up(h) + nav("../") + f'''
+<main>
+<section class="hero"><video autoplay muted loop playsinline preload="metadata" poster="{MEDIA}lkw.jpg"><source src="{MEDIA}lkw.mp4" type="video/mp4"></video><div class="road" aria-hidden="true"></div>
+<div class="w"><div class="eye">{E(t["eye"])}</div>
+<h1><span>{E(t["h1"][0])}</span><span><em>{E(t["h1"][1])}</em></span></h1>
+<p class="lead">{E(t["lead"])}</p>
+<div class="ctas" style="margin-top:30px"><a class="btn y" href="#jobs">{E(t["cta"][0])}</a><a class="btn o" href="#bewerben">{E(t["cta"][1])}</a></div>
+<p class="note" style="margin-top:26px">{E(t["geo"])}</p></div></section>
+<section style="padding-top:40px"><div class="w"><div class="usp" style="grid-template-columns:repeat(3,1fr)">{"".join(f'<div class="rv"><span class="n">0{i+1}</span><h3>{E(a)}</h3><p>{E(c)}</p></div>' for i,(a,c) in enumerate(t["why"]))}</div></div></section>
+<section id="jobs" style="padding-top:0"><div class="w"><div class="eye rv">{E(t["jobs"])}</div><p class="note rv" style="margin-bottom:22px">{E(t["note"])}</p><div class="jobs" id="joblist"></div></div></section>
+{partner_block("../")}
+<section id="bewerben" style="background:var(--asph)"><div class="w ap">
+<div><div class="clock rv">60<span>s</span></div><h2 class="rv" style="font-size:clamp(36px,4.6vw,64px);margin:18px 0">{E(t["apply"][0])}</h2>
+<p class="lead rv">{E(t["apply"][1])}</p>
+<p class="rv" style="margin-top:22px"><a class="btn o" href="{WA}" target="_blank" rel="noopener">{E(t["wa"])}</a></p></div>
+{APPLY}</div></section>
+</main>
+<script>window.JOBS={json.dumps(JOBS,ensure_ascii=False)};window.I18N={json.dumps(I18N,ensure_ascii=False)};window.LANG="{l}";window.LBL={json.dumps(t["lbl"],ensure_ascii=False)};window.JOBBASE="../";</script>''' + foot("../")
+
+def newspage():
+    return head("News für Berufskraftfahrer – Maut, Führerschein, Visum | Fahrerjobs direkt", "Aktuelle Meldungen für LKW- und Busfahrer und ihre Arbeitgeber: Maut, Führerschein, Code 95, Visum, Arbeitsmarkt – kurz erklärt mit Quelle.", "news.html") + nav() + f'''
+<main><section class="ph"><div class="w"><div class="crumb"><a href="index.html">Start</a> / News</div><div class="eye">Aktuell</div>
+<h1>News für <em>Fahrer.</em></h1><p class="lead" style="margin-top:22px">Täglich geprüft: Was sich bei Maut, Führerschein, Visum und Arbeitsmarkt ändert – in zwei Sätzen erklärt, immer mit Link zur Quelle.</p></div></section>
+<section style="padding-top:10px"><div class="w"><div class="news">{news_cards(NEWS)}</div>
+<p class="note" style="margin-top:30px">Zusammenfassungen von Fahrerjobs direkt. Maßgeblich ist immer die verlinkte Originalquelle. Stand: {fmt_d(TODAY.isoformat())}.</p></div></section></main>''' + foot()
+
+def preise_js():
+    d = {k:{"name":v["name"],"preis":v["preis"]} for k,v in CFG["preise"].items()}
+    if WERBUNG_AKTIV: d["werbung"] = {"name":CFG["werbung"]["name"],"preis":CFG["werbung"]["preis"]}
+    return d
+
 def build():
     if os.path.exists(OUT):
         for n in os.listdir(OUT):
-            if n != "fonts": (shutil.rmtree if os.path.isdir(f"{OUT}/{n}") else os.remove)(f"{OUT}/{n}")
+            if n not in ("fonts","_quelle"): (shutil.rmtree if os.path.isdir(f"{OUT}/{n}") else os.remove)(f"{OUT}/{n}")
     os.makedirs(f"{OUT}/stellen", exist_ok=True)
     for f in ("style.css","app.js"): shutil.copy(f"{SRC}/{f}", f"{OUT}/{f}")
     shutil.copytree(f"{SRC}/icons", f"{OUT}/icons")
@@ -247,10 +345,13 @@ def build():
     json.dump(JOBS, open(f"{OUT}/jobs.json","w",encoding="utf8"), ensure_ascii=False, indent=1)
     pages = {"index.html":index(),"arbeitgeber.html":arbeitgeber(),"danke-fahrer.html":danke("fahrer"),"danke-arbeitgeber.html":danke("arbeitgeber"),
              "impressum.html":legal("impressum"),"datenschutz.html":legal("datenschutz"),"agb.html":legal("agb")}
+    pages["news.html"] = newspage()
     for n,c in pages.items(): open(f"{OUT}/{n}","w",encoding="utf8").write(c)
+    for l in LANGS[1:]:
+        os.makedirs(f"{OUT}/{l}", exist_ok=True); open(f"{OUT}/{l}/index.html","w",encoding="utf8").write(langpage(l))
     for j in JOBS: open(f"{OUT}/stellen/{j['id']}.html","w",encoding="utf8").write(jobpage(j))
     # Sitemap + Job-Feed (für Jobbörsen)
-    urls = ["", "arbeitgeber.html"] + [f"stellen/{j['id']}.html" for j in JOBS]
+    urls = ["", "arbeitgeber.html", "news.html"] + [f"{l}/" for l in LANGS[1:]] + [f"stellen/{j['id']}.html" for j in JOBS]
     open(f"{OUT}/sitemap.xml","w").write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+"".join(f"<url><loc>{SITE}{u}</loc></url>" for u in urls)+"</urlset>")
     open(f"{OUT}/robots.txt","w").write(f"User-agent: *\nAllow: /\nDisallow: /danke-fahrer.html\nDisallow: /danke-arbeitgeber.html\nSitemap: {SITE}sitemap.xml\n")
     feed = '<?xml version="1.0" encoding="utf-8"?><source><publisher>Fahrerjobs direkt</publisher><publisherurl>'+SITE+'</publisherurl>'

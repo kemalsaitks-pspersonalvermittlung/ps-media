@@ -62,5 +62,19 @@
   "plus": "",
   "premium": "",
   "abo": ""
+ },
+ "werbung": {
+  "start": "2027-01-01",
+  "name": "Arbeitgeber-Spotlight",
+  "preis": "199",
+  "regulaer": "349",
+  "kurz": "Ihr Unternehmen als Top-Arbeitgeber auf der Startseite und in der App – mit Logo, Bild und Link.",
+  "features": [
+   "Logo, Bild und Kurztext auf der Startseite",
+   "Sichtbar in der App und auf allen Sprachseiten",
+   "Höchstens 3 Arbeitgeber gleichzeitig – keine Bannerflut",
+   "Link zu Ihren Stellen oder Ihrer Karriereseite",
+   "Monatlich kündbar"
+  ]
  }
 }
