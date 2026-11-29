@@ -25,6 +25,19 @@ html body .psx-root p,html body .psx-root li,html body .psx-root td,html body .p
 html body .psx-root .logo{gap:9px;letter-spacing:1.5px;font-size:12px;min-width:0}
 html body .psx-root .logo span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html body .psx-root nav .w{gap:10px}
+html body .psx-root .split{grid-template-columns:minmax(0,1fr)!important}
+html body .psx-root .split>*,html body .psx-root .txt{min-width:0;max-width:100%}
+html body .psx-root .eye{letter-spacing:2.5px;font-size:11px;gap:10px;flex-wrap:wrap;overflow-wrap:anywhere}
+html body .psx-root .eye:before{width:22px;flex:0 0 22px}
+html body .psx-root h1,html body .psx-root h2,html body .psx-root h3{overflow-wrap:break-word;hyphens:auto}
+html body .psx-root .jobs{grid-template-columns:minmax(0,1fr)!important}
+html body .psx-root .job{min-width:0;padding:22px 18px}
+html body .psx-root .az-r li{gap:14px;padding:14px 16px}
+html body .psx-root .az-r li b{flex:0 0 auto;min-width:64px;white-space:nowrap}
+html body .psx-root .az-r li span{flex:1 1 auto;min-width:0;overflow-wrap:normal;word-break:normal;hyphens:auto}
+html body .psx-root a.btn[href^="mailto:"],html body .psx-root a.btn[href^="tel:"]{font-size:12px;letter-spacing:.2px;padding:14px 16px;white-space:normal;word-break:break-all;justify-content:center}
+html body .psx-root .stats{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+html body .psx-root .stat{min-width:0;padding:16px}
 }
 @media(max-width:380px){html body .psx-root .logo span{display:none}}
 @media(min-width:701px){.psx-fsoc{display:none}}
