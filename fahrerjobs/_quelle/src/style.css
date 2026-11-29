@@ -244,3 +244,14 @@ footer nav{display:flex;gap:22px;flex-wrap:wrap}
 .tbl table{width:100%;border-collapse:collapse;min-width:560px}.tbl th,.tbl td{padding:14px 16px;text-align:left;border-bottom:1px solid var(--line);font-size:15px}
 .tbl th{background:var(--panel2);font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--mute)}.tbl a{color:var(--sig);font-weight:700;text-decoration:none}
 @media(max-width:900px){.vg{grid-template-columns:1fr}.vg aside{position:static}}
+/* FAQ + Melden */
+.faq{display:grid;gap:10px;margin-top:26px}
+.faq details{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:0 20px;transition:border-color .2s}
+.faq details[open]{border-color:rgba(255,194,26,.4)}
+.faq summary{cursor:pointer;list-style:none;padding:18px 30px 18px 0;font:800 17px "DM Sans";position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"+";position:absolute;right:0;top:12px;font:400 26px Anton;color:var(--sig);transition:transform .2s}
+.faq details[open] summary:after{transform:rotate(45deg)}
+.faq p{margin:0 0 18px;color:#C9D0DA}
+.rep{color:var(--mute);text-decoration:none;font-size:13px}.rep:hover{color:var(--sig)}
+.legal ol,.legal ul{padding-left:22px}.legal li{margin:6px 0}

@@ -64,7 +64,7 @@ def foot(p=""):
     return f'''<footer><div class="w"><div><a class="logo" href="{p}index.html">{LOGO}<b>FAHRERJOBS</b><i>DIREKT</i></a>
 <p style="max-width:420px">Das Stellenportal nur für Berufskraftfahrer – LKW, Bus und Zustellung. Ein Angebot von PS Personalvermittlung, Sulzfeld.</p>
 <p>© {y} PS Personalvermittlung · Inhaber Kemalj Sait</p></div>
-<div><nav><a href="{p}index.html#jobs">Jobs</a><a href="{p}arbeitgeber.html">Arbeitgeber</a><a href="{p}impressum.html">Impressum</a><a href="{p}datenschutz.html">Datenschutz</a><a href="{p}agb.html">AGB</a><a href="{p}visum/index.html">Visum-Lotse</a><a href="https://www.ps-personalvermittlung.de/">PS Personalvermittlung</a></nav>
+<div><nav><a href="{p}index.html#jobs">Jobs</a><a href="{p}arbeitgeber.html">Arbeitgeber</a><a href="{p}impressum.html">Impressum</a><a href="{p}datenschutz.html">Datenschutz</a><a href="{p}agb.html">AGB</a><a href="{p}zahlung.html">Zahlung &amp; Erstattung</a><a href="{p}visum/index.html">Visum-Lotse</a><a href="https://www.ps-personalvermittlung.de/">PS Personalvermittlung</a></nav>
 <p><a href="tel:{TEL.replace(' ','')}">{TEL}</a> · <a href="mailto:{MAIL}">{MAIL}</a></p><p class="lng">{" · ".join(f'<a href="{p}{"" if l=="de" else l+"/"}index.html" hreflang="{l}">{LNAME[l]}</a>' for l in LANGS)}</p></div></div></footer>
 <div class="ios" id="iosHint" hidden role="dialog" aria-label="App installieren"><div><b>App auf den Home-Bildschirm</b><p>Tippe unten auf <span class="sh" aria-label="Teilen">⬆︎</span> <b>Teilen</b> und dann auf <b>„Zum Home-Bildschirm“</b>.</p><button type="button" class="btn y" id="iosOk">Verstanden</button></div></div>
 <script>window.SWP="{p}";</script><script src="{p}app.js?v={VER}"></script></body></html>'''
@@ -223,6 +223,17 @@ def arbeitgeber():
 <div class="rv"><h3>Bezahlen</h3><p>Sofort per Karte, Apple Pay, Google Pay oder PayPal. Rechnung kommt per E-Mail.</p></div>
 <div class="rv"><h3>Online & gestreut</h3><p>Wir prüfen kurz und schalten frei – inklusive Google for Jobs. Passende Fahrer schlagen wir Ihnen aktiv vor.</p></div>
 </div></div></section>
+<section style="padding-top:0"><div class="w"><div class="eye rv">Sicher buchen</div><h2 class="rv">Klare Regeln. <em>Kein Kleingedrucktes.</em></h2>
+<div class="faq rv">
+<details><summary>Wann ist meine Anzeige online?</summary><p>In der Regel innerhalb eines Werktags nach Zahlungseingang. Die Laufzeit beginnt erst mit der Freischaltung.</p></details>
+<details><summary>Kann ich stornieren?</summary><p>Ja – vor der Freischaltung jederzeit, Sie erhalten den vollen Betrag zurück. Lehnen wir eine Anzeige ab, erstatten wir ebenfalls vollständig.</p></details>
+<details><summary>Stelle schon besetzt – was nun?</summary><p>Eine kurze E-Mail genügt, wir nehmen die Anzeige kostenlos offline. Nach der Freischaltung wird die Restlaufzeit nicht erstattet.</p></details>
+<details><summary>Verlängert sich meine Anzeige automatisch?</summary><p>Nein. Einzelanzeigen enden automatisch. Nur Abos (Fahrer-Pool, Spotlight) laufen monatlich weiter und sind jederzeit zum Monatsende kündbar.</p></details>
+<details><summary>Wie kann ich zahlen?</summary><p>Per Überweisung nach Rechnung – in Kürze zusätzlich per Kreditkarte, Apple Pay, Google Pay und PayPal. Die Rechnung kommt per E-Mail.</p></details>
+<details><summary>Für wen ist das Angebot?</summary><p>Ausschließlich für Unternehmen. Für Fahrer ist Fahrerjobs direkt immer kostenlos.</p></details>
+</div>
+<p class="rv" style="margin-top:18px"><a class="btn o" href="zahlung.html">Alle Zahlungs- &amp; Erstattungsbedingungen →</a></p></div></section>
+
 <section style="padding-top:0"><div class="w"><div class="eye rv">Unsere Regeln</div><h2 class="rv">Darum bewerben sich <em>die Richtigen.</em></h2>
 <div class="usp" style="grid-template-columns:repeat(3,1fr)">
 <div class="rv"><span class="n">✓</span><h3>Fakten-Pflicht</h3><p>Jede Anzeige nennt Lohnspanne, Heimkehr-Rhythmus und Fahrzeug. Fahrer sehen sofort, ob der Job passt – Sie bekommen weniger Absagen nach dem ersten Telefonat.</p></div>
@@ -252,7 +263,7 @@ def arbeitgeber():
 <label class="cons" style="margin-top:14px"><input type="checkbox" name="Antwortgarantie" value="JA"><span><b>Antwort-Garantie:</b> Wir antworten jeder Bewerbung innerhalb von 48 Stunden. Die Anzeige bekommt dafür das Abzeichen „Antwort in 48 h“.</span></label>
 <label style="margin-top:14px">Beschreibung *<textarea name="Beschreibung" placeholder="Aufgaben, Arbeitszeiten, Unterkunft, Extras …" required></textarea></label>
 <label class="file" style="margin-top:14px">Firmenlogo (PNG/JPG/SVG)<input type="file" name="Logo" accept=".png,.jpg,.jpeg,.svg,.webp"></label></div>
-<label class="cons"><input type="checkbox" name="AGB" value="akzeptiert" required><span>Ich akzeptiere die <a href="agb.html" target="_blank">AGB</a> und habe die <a href="datenschutz.html" target="_blank">Datenschutzerklärung</a> gelesen. Ich handle als Unternehmen.</span></label>
+<label class="cons"><input type="checkbox" name="AGB" value="akzeptiert" required><span>Ich akzeptiere die <a href="agb.html" target="_blank">AGB</a> sowie die <a href="zahlung.html" target="_blank">Zahlungs- und Erstattungsbedingungen</a> und habe die <a href="datenschutz.html" target="_blank">Datenschutzerklärung</a> gelesen. Ich handle als Unternehmen (§ 14 BGB).</span></label>
 <button class="btn y" type="submit">Weiter zur Zahlung →</button>
 <p class="note">Sichere Zahlung per Visa, Mastercard, Apple Pay, Google Pay oder PayPal.</p></form>
 </div></section></main>
@@ -284,7 +295,8 @@ def jobpage(j):
 <h3 style="font-size:28px;margin-top:20px">Das bringst du mit / das erwartet dich</h3><ul>{"".join(f"<li>{E(x)}</li>" for x in j["punkte"])}</ul></div>
 <aside class="side"><span class="eye" style="margin:0">Bewerben in 60 s</span><p style="margin:0">Kein Konto, kein Lebenslauf nötig. Wir melden uns per WhatsApp.</p>
 <a class="btn y" href="../index.html?job={E(j["id"])}#bewerben">Jetzt bewerben →</a><a class="btn o" href="{WA}?text={E(("Hallo, ich interessiere mich für: "+j["titel"]+" – "+j["ort"]).replace(" ","%20"))}" target="_blank" rel="noopener">Per WhatsApp fragen</a>
-<p class="note" style="margin:0">Online bis {datetime.date.fromisoformat(j["online_bis"]).strftime("%d.%m.%Y")}</p></aside></div></main>''' + foot("../")
+<p class="note" style="margin:0">Online bis {datetime.date.fromisoformat(j["online_bis"]).strftime("%d.%m.%Y")}</p>
+<a class="note rep" href="mailto:{MAIL}?subject={E(("Anzeige melden: "+j["id"]).replace(" ","%20"))}&amp;body=Bitte%20beschreiben%20Sie%20kurz%2C%20was%20an%20dieser%20Anzeige%20unzul%C3%A4ssig%20ist%3A%20">⚑ Anzeige melden</a></aside></div></main>''' + foot("../")
 
 # ---------------- Rechtliches ----------------
 LEGAL = json.load(open(f"{SRC}/legal.json", encoding="utf8"))
@@ -440,7 +452,7 @@ def build():
     open(f"{OUT}/sw.js","w",encoding="utf8").write(open(f"{SRC}/sw.js",encoding="utf8").read().replace("__VER__",VER))
     json.dump(JOBS, open(f"{OUT}/jobs.json","w",encoding="utf8"), ensure_ascii=False, indent=1)
     pages = {"index.html":index(),"arbeitgeber.html":arbeitgeber(),"danke-fahrer.html":danke("fahrer"),"danke-arbeitgeber.html":danke("arbeitgeber"),
-             "impressum.html":legal("impressum"),"datenschutz.html":legal("datenschutz"),"agb.html":legal("agb")}
+             "impressum.html":legal("impressum"),"datenschutz.html":legal("datenschutz"),"agb.html":legal("agb"),"zahlung.html":legal("zahlung")}
     pages["news.html"] = newspage()
     for n,c in pages.items(): open(f"{OUT}/{n}","w",encoding="utf8").write(c)
     os.makedirs(f"{OUT}/visum", exist_ok=True)
@@ -450,7 +462,7 @@ def build():
         os.makedirs(f"{OUT}/{l}", exist_ok=True); open(f"{OUT}/{l}/index.html","w",encoding="utf8").write(langpage(l))
     for j in JOBS: open(f"{OUT}/stellen/{j['id']}.html","w",encoding="utf8").write(jobpage(j))
     # Sitemap + Job-Feed (für Jobbörsen)
-    urls = ["", "arbeitgeber.html", "news.html", "visum/"] + [f"visum/{c['slug']}.html" for c in VIS["laender"]] + [f"{l}/" for l in LANGS[1:]] + [f"stellen/{j['id']}.html" for j in JOBS]
+    urls = ["", "arbeitgeber.html", "news.html", "zahlung.html", "visum/"] + [f"visum/{c['slug']}.html" for c in VIS["laender"]] + [f"{l}/" for l in LANGS[1:]] + [f"stellen/{j['id']}.html" for j in JOBS]
     open(f"{OUT}/sitemap.xml","w").write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+"".join(f"<url><loc>{SITE}{u}</loc></url>" for u in urls)+"</urlset>")
     open(f"{OUT}/robots.txt","w").write(f"User-agent: *\nAllow: /\nDisallow: /danke-fahrer.html\nDisallow: /danke-arbeitgeber.html\nSitemap: {SITE}sitemap.xml\n")
     feed = '<?xml version="1.0" encoding="utf-8"?><source><publisher>Fahrerjobs direkt</publisher><publisherurl>'+SITE+'</publisherurl>'
