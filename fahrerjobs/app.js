@@ -31,7 +31,7 @@ if(list){
   list.innerHTML=r.length?r.map(function(j){
    var L=window.LBL||{};var ini=j.paket==="ps"?"PS":(j.arbeitgeber||"").split(/\s+/).map(function(w){return w[0]||""}).join("").slice(0,2).toUpperCase();
    return '<a class="job" href="'+(window.JOBBASE||"")+'stellen/'+esc(j.id)+'.html">'+(j.top?'<span class="badge">'+(L.top||"TOP-JOB")+'</span>':'')+
-   '<div class="hd"><div class="lg">'+(j.logo?'<img src="'+esc(j.logo)+'" alt="">':esc(ini))+'</div><div><h3>'+esc(j.titel)+'</h3><div class="who">'+esc(j.ort)+' · '+esc(j.arbeitgeber)+'</div></div></div>'+
+   '<div class="hd"><div class="lg">'+(j.logo?'<img src="'+esc(/^https?:/.test(j.logo)?j.logo:(window.JOBBASE||"")+j.logo)+'" alt="">':esc(ini))+'</div><div><h3>'+esc(j.titel)+'</h3><div class="who">'+esc(j.ort)+' · '+esc(j.arbeitgeber)+'</div></div></div>'+
    (fok(j)||j.antwort48?'<div class="fbs">'+(fok(j)?'<span class="fb">✓ '+(L.fakt||"Fakten komplett")+'</span>':'')+(j.antwort48?'<span class="fb">⏱ '+(L.ans||"Antwort in 48 h")+'</span>':'')+'</div>':'')+'<div class="facts"><div><small>'+(L.lic||"Führerschein")+'</small><b>'+esc(j.fuehrerschein.join(" + "))+'</b></div><div><small>'+(L.tour||"Tour")+'</small><b>'+esc(j.tour)+'</b></div><div><small>'+(L.home||"Heimkehr")+'</small><b>'+esc(j.heimkehr)+'</b></div><div><small>'+(L.veh||"Fahrzeug")+'</small><b>'+esc(j.fahrzeug)+'</b></div></div>'+
    '<span class="go">'+(L.go||"Details & bewerben")+' <span aria-hidden="true">→</span></span></a>'}).join("")
    :'<div class="empty"><b style="color:#fff;font-size:18px">Gerade keine passende Stelle.</b><br>Bewirb dich trotzdem – wir melden uns, sobald etwas Passendes reinkommt.<br><br><a class="btn y" href="#bewerben">Initiativ bewerben</a></div>';
@@ -53,14 +53,16 @@ if(ap){
  $$(".langs button",ap).forEach(function(b){b.addEventListener("click",function(){var l=b.dataset.l;$$(".langs button",ap).forEach(function(x){x.setAttribute("aria-pressed",x===b)});
   $$("[data-t]",ap).forEach(function(e){var k=e.dataset.t;e.textContent=(l==="de"?DE[k]:(I[l]&&I[l][k]))||DE[k]});ap.Sprache.value=l.toUpperCase()})});
  if(window.LANG){var lb=$('.langs button[data-l="'+window.LANG+'"]',ap);lb&&lb.click()}
- if(Q.get("job")){var jj=(window.JOBS||[]).filter(function(j){return j.id===Q.get("job")})[0];if(jj)ap.Job.value=jj.titel+" – "+jj.ort}
+ if(Q.get("job")){var jj=(window.JOBS||[]).filter(function(j){return j.id===Q.get("job")})[0];if(jj){ap.Job.value=jj.titel+" – "+jj.ort+" [ID "+jj.id+"]";
+  if(jj.paket&&jj.paket!=="ps"){var fw=document.createElement("label");fw.className="cons";fw.innerHTML='<input type="checkbox" name="Weiterleitung" value="JA" required><span>Ich bewerbe mich bei <b></b> und bin einverstanden, dass PS Personalvermittlung meine Bewerbung mit Kontaktdaten und Unterlagen an diesen Arbeitgeber weiterleitet.</span>';fw.querySelector("b").textContent=jj.arbeitgeber;var cn=ap.querySelector('input[name="Einwilligung"]').closest("label");cn.parentNode.insertBefore(fw,cn);
+   var h=document.createElement("input");h.type="hidden";h.name="Arbeitgeber_Job";h.value=jj.id;ap.appendChild(h)}}}
  var ok=["anderes",""];function geo(){var bad=ap.Wohnland.value==="anderes"&&ap.Staatsangehoerigkeit.value==="anderes";$("#geo").hidden=!bad;return!bad}
  ap.Wohnland.addEventListener("change",geo);ap.Staatsangehoerigkeit.addEventListener("change",geo);
  ap.addEventListener("submit",function(e){
   if(ap._honey.value){e.preventDefault();return}
   if(!ap.checkValidity()||!geo()){e.preventDefault();ap.reportValidity();return}
   var fs=$$('input[name="Fuehrerschein"]:checked',ap).map(function(i){return i.value}).join(", ")||"ohne Angabe";
-  ap._subject.value="Neue Bewerbung (Fahrerjobs): "+ap.Name.value.trim()+" – "+fs+" ("+ap.Wohnland.value+")";
+  ap._subject.value="Neue Bewerbung (Fahrerjobs): "+ap.Name.value.trim()+" – "+fs+" ("+ap.Wohnland.value+")"+(ap.Arbeitgeber_Job?" [Job "+ap.Arbeitgeber_Job.value+"]":"");
   ap._next.value=new URL((window.JOBBASE||"")+"danke-fahrer.html",location.href).href});
 }
 

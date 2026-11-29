@@ -8,7 +8,11 @@ SITE = "https://www.fahrerjobs-direkt.de/"
 MAIL = "info@ps-personalvermittlung.de"
 TEL = "+49 173 9505568"
 WA = "https://wa.me/491739505568"
-JOBS = json.load(open(f"{SRC}/jobs.json", encoding="utf8"))
+JOBS_ALL = json.load(open(f"{SRC}/jobs.json", encoding="utf8"))
+_today = datetime.date.today().isoformat()
+JOBS = [j for j in JOBS_ALL if not j.get("online_bis") or j["online_bis"] >= _today]
+for _j in JOBS:
+    if _j.get("top_bis"): _j["top"] = _j["top_bis"] >= _today
 CFG = json.load(open(f"{SRC}/config.json", encoding="utf8"))
 NEWS = sorted(json.load(open(f"{SRC}/news.json", encoding="utf8")), key=lambda n: n["datum"], reverse=True)
 PARTNER = json.load(open(f"{SRC}/partner.json", encoding="utf8"))
@@ -271,9 +275,9 @@ def jobpage(j):
           "jobLocation":{"@type":"Place","address":{"@type":"PostalAddress","addressLocality":j["ort"],"addressCountry":j["land"]}},
           "directApply":True,"industry":"Transport und Logistik"}
     if ld["hiringOrganization"]["sameAs"] is None: del ld["hiringOrganization"]["sameAs"]
-    if j.get("logo"): ld["hiringOrganization"]["logo"] = j["logo"]
+    if j.get("logo"): ld["hiringOrganization"]["logo"] = j["logo"] if j["logo"].startswith("http") else SITE + j["logo"]
     facts = "".join(f'<div><small>{k}</small><b>{E(v)}</b></div>' for k,v in [("Führerschein"," + ".join(j["fuehrerschein"])),("Tour",j["tour"]),("Heimkehr",j["heimkehr"]),("Fahrzeug",j["fahrzeug"]),("Anstellung",j["anstellung"]),("Lohn",j["lohn"])])
-    return head(f'{j["titel"]} – {j["ort"]} | Fahrerjobs direkt', f'{j["titel"]} in {j["ort"]}: {j["tour"]}, Führerschein {" + ".join(j["fuehrerschein"])}. Jetzt in 60 Sekunden bewerben.', f'stellen/{j["id"]}.html', f'<script type="application/ld+json">{json.dumps(ld,ensure_ascii=False)}</script>').replace('href="style.css','href="../style.css').replace('href="fonts/','href="../fonts/').replace('href="manifest.webmanifest','href="../manifest.webmanifest').replace('href="icons/','href="../icons/') + nav("../") + f'''
+    return head(f'{j["titel"]} – {j["ort"]} | Fahrerjobs direkt', f'{j["titel"]} in {j["ort"]}: {j["tour"]}, Führerschein {" + ".join(j["fuehrerschein"])}. Jetzt in 60 Sekunden bewerben.', f'stellen/{j["id"]}.html', f'<meta property="og:image:alt" content="{E(j["titel"])}"><script type="application/ld+json">{json.dumps(ld,ensure_ascii=False)}</script>').replace(MEDIA+"lkw.jpg", SITE+"social/"+j["id"]+".png").replace('href="style.css','href="../style.css').replace('href="fonts/','href="../fonts/').replace('href="manifest.webmanifest','href="../manifest.webmanifest').replace('href="icons/','href="../icons/') + nav("../") + f'''
 <main><section class="ph"><div class="w"><div class="crumb"><a href="../index.html">Start</a> / <a href="../index.html#jobs">Jobs</a> / {E(j["titel"])}</div>
 <div class="eye">{E(j["ort"])}</div><h1>{E(j["titel"])}</h1></div></section>
 <div class="w jd"><div><p class="lead">{E(j["tour"])} · {E(j["anstellung"])} · {E(j["arbeitgeber"])}</p>{badges(j)}<div class="facts">{facts}</div>
@@ -425,6 +429,10 @@ def build():
     os.makedirs(f"{OUT}/stellen", exist_ok=True)
     for f in ("style.css","app.js"): shutil.copy(f"{SRC}/{f}", f"{OUT}/{f}")
     shutil.copytree(f"{SRC}/icons", f"{OUT}/icons")
+    if os.path.isdir(f"{SRC}/logos"): shutil.copytree(f"{SRC}/logos", f"{OUT}/logos")
+    import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import social
+    for j in JOBS: social.make(j, f"{OUT}/social", SITE.replace("https://www.","").rstrip("/"))
     man = {"name":"Fahrerjobs direkt – Jobs nur für Fahrer","short_name":"Fahrerjobs","description":"LKW-, Bus- und Zustellfahrer-Jobs. Bewerben in 60 Sekunden.","lang":"de","start_url":"./index.html?app=1","scope":"./","id":"./","display":"standalone","orientation":"portrait","background_color":"#090B0E","theme_color":"#090B0E","categories":["business","productivity"],
       "icons":[{"src":"icons/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icons/maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}],
       "shortcuts":[{"name":"Jobs ansehen","url":"./index.html#jobs"},{"name":"Bewerben","url":"./index.html#bewerben"},{"name":"Anzeige aufgeben","url":"./arbeitgeber.html#anzeige"}]}
