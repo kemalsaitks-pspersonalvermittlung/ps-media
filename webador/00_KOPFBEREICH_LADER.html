@@ -1,0 +1,5 @@
+<!-- PS Personalvermittlung: Kopfbereich-Lader. EINMAL in Webador (Einstellungen > eigener Code > Kopfbereich) einfügen und den alten Kopfbereich-Code ERSETZEN. Danach kommen alle Korrekturen automatisch aus GitHub (webador/00_KOPFBEREICH.html). -->
+<script>(function(){var P='kemalsaitks-pspersonalvermittlung/ps-media',F='webador/00_KOPFBEREICH.html';
+var urls=['https://raw.githubusercontent.com/'+P+'/main/'+F+'?t='+Math.floor(Date.now()/300000),'https://cdn.jsdelivr.net/gh/'+P+'@main/'+F];
+function put(h){var d=document.createElement('div');d.innerHTML=h;[].slice.call(d.childNodes).forEach(function(n){if(n.nodeName==='SCRIPT'){var s=document.createElement('script');for(var i=0;i<n.attributes.length;i++)s.setAttribute(n.attributes[i].name,n.attributes[i].value);s.text=n.text;document.head.appendChild(s)}else if(n.nodeType===1){document.head.appendChild(n)}})}
+function go(i){if(i>=urls.length)return;fetch(urls[i],{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(put).catch(function(){go(i+1)})}go(0)})();</script>
