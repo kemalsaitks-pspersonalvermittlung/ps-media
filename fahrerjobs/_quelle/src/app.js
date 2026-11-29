@@ -1,0 +1,82 @@
+(function(){
+var $=function(s,r){return(r||document).querySelector(s)},$$=function(s,r){return[].slice.call((r||document).querySelectorAll(s))};
+var Q=new URLSearchParams(location.search);
+/* Navigation */
+var nav=$("#nav");function sc(){nav&&nav.classList.toggle("s",scrollY>30)}addEventListener("scroll",sc,{passive:true});sc();
+var bg=$("#burger"),menu=$("#menu");bg&&bg.addEventListener("click",function(){var o=menu.classList.toggle("open");bg.setAttribute("aria-expanded",o)});
+$$("#menu a").forEach(function(a){a.addEventListener("click",function(){menu.classList.remove("open");bg&&bg.setAttribute("aria-expanded","false")})});
+/* Einblenden beim Scrollen */
+if("IntersectionObserver"in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{rootMargin:"0px 0px -8% 0px"});$$(".rv").forEach(function(el){io.observe(el)})}else $$(".rv").forEach(function(el){el.classList.add("in")});
+
+/* Jobs */
+var list=$("#joblist");
+if(list){
+ var jobs=(window.JOBS||[]).filter(function(j){return!j.online_bis||new Date(j.online_bis+"T23:59:59")>=new Date()});
+ jobs.sort(function(a,b){return(b.top?1:0)-(a.top?1:0)});
+ var st={cat:"",lic:[],home:false,q:""};
+ var esc=function(s){return String(s||"").replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+ var licOk=function(j){if(!st.lic.length)return true;var need=j.fuehrerschein.filter(function(x){return x!=="Code 95"&&x!=="ADR"&&x!=="Fahrerkarte"});
+  var has=st.lic,imp={"CE":["C","C1","B"],"C":["C1","B"],"C1":["B"],"DE":["D","B"],"D":["B"]};
+  var all=has.slice();has.forEach(function(h){(imp[h]||[]).forEach(function(x){if(all.indexOf(x)<0)all.push(x)})});
+  return need.every(function(n){return all.indexOf(n)>-1})};
+ function render(){
+  var r=jobs.filter(function(j){
+   if(st.cat&&j.kategorie!==st.cat)return false;
+   if(st.home&&!/täglich/i.test(j.heimkehr))return false;
+   if(!licOk(j))return false;
+   if(st.q){var t=(j.titel+" "+j.ort+" "+j.land+" "+j.tour+" "+j.punkte.join(" ")).toLowerCase();if(t.indexOf(st.q)<0)return false}
+   return true});
+  list.innerHTML=r.length?r.map(function(j){
+   var ini=j.paket==="ps"?"PS":(j.arbeitgeber||"").split(/\s+/).map(function(w){return w[0]||""}).join("").slice(0,2).toUpperCase();
+   return '<a class="job" href="stellen/'+esc(j.id)+'.html">'+(j.top?'<span class="badge">TOP-JOB</span>':'')+
+   '<div class="hd"><div class="lg">'+(j.logo?'<img src="'+esc(j.logo)+'" alt="">':esc(ini))+'</div><div><h3>'+esc(j.titel)+'</h3><div class="who">'+esc(j.ort)+' · '+esc(j.arbeitgeber)+'</div></div></div>'+
+   '<div class="facts"><div><small>Führerschein</small><b>'+esc(j.fuehrerschein.join(" + "))+'</b></div><div><small>Tour</small><b>'+esc(j.tour)+'</b></div><div><small>Heimkehr</small><b>'+esc(j.heimkehr)+'</b></div><div><small>Fahrzeug</small><b>'+esc(j.fahrzeug)+'</b></div></div>'+
+   '<span class="go">Details & bewerben <span aria-hidden="true">→</span></span></a>'}).join("")
+   :'<div class="empty"><b style="color:#fff;font-size:18px">Gerade keine passende Stelle.</b><br>Bewirb dich trotzdem – wir melden uns, sobald etwas Passendes reinkommt.<br><br><a class="btn y" href="#bewerben">Initiativ bewerben</a></div>';
+  var c=$("#cntJobs");c&&(c.textContent=jobs.length)}
+ $$("#cat button").forEach(function(b){b.addEventListener("click",function(){$$("#cat button").forEach(function(x){x.setAttribute("aria-pressed",x===b)});st.cat=b.dataset.c;render()})});
+ $("#home")&&$("#home").addEventListener("change",function(e){st.home=e.target.checked;render()});
+ $("#q")&&$("#q").addEventListener("input",function(e){st.q=e.target.value.trim().toLowerCase();render()});
+ $$("#licChips .chip").forEach(function(b){b.addEventListener("click",function(){var on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);var k=b.dataset.lic;
+  if(k==="ADR"||k==="Code 95"){}else if(on)st.lic.push(k);else st.lic=st.lic.filter(function(x){return x!==k});
+  $$('#apply input[name="Fuehrerschein"]').forEach(function(i){if(i.value===k)i.checked=on});render()})});
+ render();
+}
+
+/* Fahrer-Bewerbung */
+var ap=$("#apply");
+if(ap){
+ var I=window.I18N||{},DE={};$$("[data-t]",ap).forEach(function(e){DE[e.dataset.t]=e.textContent});
+ $$(".langs button",ap).forEach(function(b){b.addEventListener("click",function(){var l=b.dataset.l;$$(".langs button",ap).forEach(function(x){x.setAttribute("aria-pressed",x===b)});
+  $$("[data-t]",ap).forEach(function(e){var k=e.dataset.t;e.textContent=(l==="de"?DE[k]:(I[l]&&I[l][k]))||DE[k]});ap.Sprache.value=l.toUpperCase()})});
+ if(Q.get("job")){var jj=(window.JOBS||[]).filter(function(j){return j.id===Q.get("job")})[0];if(jj)ap.Job.value=jj.titel+" – "+jj.ort}
+ var ok=["anderes",""];function geo(){var bad=ap.Wohnland.value==="anderes"&&ap.Staatsangehoerigkeit.value==="anderes";$("#geo").hidden=!bad;return!bad}
+ ap.Wohnland.addEventListener("change",geo);ap.Staatsangehoerigkeit.addEventListener("change",geo);
+ ap.addEventListener("submit",function(e){
+  if(ap._honey.value){e.preventDefault();return}
+  if(!ap.checkValidity()||!geo()){e.preventDefault();ap.reportValidity();return}
+  var fs=$$('input[name="Fuehrerschein"]:checked',ap).map(function(i){return i.value}).join(", ")||"ohne Angabe";
+  ap._subject.value="Neue Bewerbung (Fahrerjobs): "+ap.Name.value.trim()+" – "+fs+" ("+ap.Wohnland.value+")";
+  ap._next.value=new URL("danke-fahrer.html",location.href).href});
+}
+
+/* Arbeitgeber-Anzeige */
+var po=$("#post");
+if(po){
+ var pk=Q.get("paket");if(pk&&po.Paket.querySelector('option[value="'+pk+'"]'))po.Paket.value=pk;
+ function abo(){var a=po.Paket.value==="abo";$("#stelle").hidden=a;$$("#stelle input,#stelle textarea").forEach(function(i){if(i.name==="Stellentitel"||i.name==="Einsatzort"||i.name==="Beschreibung")i.required=!a})}
+ po.Paket.addEventListener("change",abo);abo();
+ po.addEventListener("submit",function(e){
+  if(po._honey.value){e.preventDefault();return}
+  if(!po.checkValidity()){e.preventDefault();po.reportValidity();return}
+  var p=(window.PREISE||{})[po.Paket.value]||{};
+  po._subject.value="Neue Stellenanzeige (Fahrerjobs): "+(p.name||po.Paket.value)+" – "+po.Firma.value.trim();
+  po._next.value=new URL("danke-arbeitgeber.html?paket="+po.Paket.value,location.href).href});
+}
+
+/* Danke Arbeitgeber: Zahlung */
+var pb=$("#pbox");
+if(pb){var k=Q.get("paket")||"",P=(window.PREISE||{})[k],L=(window.PAY||{})[k];
+ if(P&&L){pb.innerHTML='<a class="btn y" href="'+L+'">'+P.name+' jetzt bezahlen – '+P.preis+' € →</a>'}
+ else{$("#pmsg").textContent="Ihre Anzeige ist bei uns angekommen. Sie erhalten den Zahlungslink"+(P?" für das Paket „"+P.name+"“":"")+" in Kürze per E-Mail – die Freischaltung erfolgt nach Zahlungseingang."}}
+})();
