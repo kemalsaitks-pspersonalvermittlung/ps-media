@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Baut fahrerjobs-direkt (statische Seite) aus src/ nach site/."""
-import json, os, shutil, html, datetime
+import json, os, shutil, html, datetime, hashlib
 SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "src")
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "site")
 MEDIA = "https://cdn.jsdelivr.net/gh/kemalsaitks-pspersonalvermittlung/ps-media@main/"
@@ -11,6 +11,7 @@ WA = "https://wa.me/491739505568"
 JOBS = json.load(open(f"{SRC}/jobs.json", encoding="utf8"))
 CFG = json.load(open(f"{SRC}/config.json", encoding="utf8"))
 E = html.escape
+VER = hashlib.md5((open(f"{SRC}/style.css","rb").read()+open(f"{SRC}/app.js","rb").read())).hexdigest()[:8]
 
 LOGO = '<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="9" fill="#FFC21A"/><path d="M13 30 18 10h4l5 20" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round"/><path d="M20 15v3M20 21v3M20 27v2" stroke="#111" stroke-width="2.4" stroke-linecap="round"/></svg>'
 
@@ -19,7 +20,7 @@ def head(title, desc, path="", extra=""):
 <title>{E(title)}</title><meta name="description" content="{E(desc)}"><link rel="canonical" href="{SITE}{path}">
 <meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:image" content="{MEDIA}lkw.jpg"><meta name="theme-color" content="#090B0E">
 <link rel="icon" href="data:image/svg+xml,{LOGO.replace('"',"'").replace('#','%23')}">
-<link rel="preload" href="fonts/anton.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css">{extra}</head><body>'''
+<link rel="preload" href="fonts/anton.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css?v={VER}">{extra}</head><body>'''
 
 def nav(prefix=""):
     p = prefix
@@ -36,7 +37,7 @@ def foot(p=""):
 <p>© {y} PS Personalvermittlung · Inhaber Kemalj Sait</p></div>
 <div><nav><a href="{p}index.html#jobs">Jobs</a><a href="{p}arbeitgeber.html">Arbeitgeber</a><a href="{p}impressum.html">Impressum</a><a href="{p}datenschutz.html">Datenschutz</a><a href="{p}agb.html">AGB</a><a href="https://www.ps-personalvermittlung.de/">PS Personalvermittlung</a></nav>
 <p><a href="tel:{TEL.replace(' ','')}">{TEL}</a> · <a href="mailto:{MAIL}">{MAIL}</a></p></div></div></footer>
-<script src="{p}app.js"></script></body></html>'''
+<script src="{p}app.js?v={VER}"></script></body></html>'''
 
 # ---------------- Bewerbungsformular (mehrsprachig) ----------------
 EU = ["Belgien","Bulgarien","Dänemark","Deutschland","Estland","Finnland","Frankreich","Griechenland","Irland","Italien","Kroatien","Lettland","Litauen","Luxemburg","Malta","Niederlande","Österreich","Polen","Portugal","Rumänien","Schweden","Slowakei","Slowenien","Spanien","Tschechien","Ungarn","Zypern"]
@@ -215,7 +216,7 @@ def jobpage(j):
     if ld["hiringOrganization"]["sameAs"] is None: del ld["hiringOrganization"]["sameAs"]
     if j.get("logo"): ld["hiringOrganization"]["logo"] = j["logo"]
     facts = "".join(f'<div><small>{k}</small><b>{E(v)}</b></div>' for k,v in [("Führerschein"," + ".join(j["fuehrerschein"])),("Tour",j["tour"]),("Heimkehr",j["heimkehr"]),("Fahrzeug",j["fahrzeug"]),("Anstellung",j["anstellung"]),("Lohn",j["lohn"])])
-    return head(f'{j["titel"]} – {j["ort"]} | Fahrerjobs direkt', f'{j["titel"]} in {j["ort"]}: {j["tour"]}, Führerschein {" + ".join(j["fuehrerschein"])}. Jetzt in 60 Sekunden bewerben.', f'stellen/{j["id"]}.html', f'<script type="application/ld+json">{json.dumps(ld,ensure_ascii=False)}</script>').replace('href="style.css"','href="../style.css"').replace('href="fonts/','href="../fonts/') + nav("../") + f'''
+    return head(f'{j["titel"]} – {j["ort"]} | Fahrerjobs direkt', f'{j["titel"]} in {j["ort"]}: {j["tour"]}, Führerschein {" + ".join(j["fuehrerschein"])}. Jetzt in 60 Sekunden bewerben.', f'stellen/{j["id"]}.html', f'<script type="application/ld+json">{json.dumps(ld,ensure_ascii=False)}</script>').replace('href="style.css','href="../style.css').replace('href="fonts/','href="../fonts/') + nav("../") + f'''
 <main><section class="ph"><div class="w"><div class="crumb"><a href="../index.html">Start</a> / <a href="../index.html#jobs">Jobs</a> / {E(j["titel"])}</div>
 <div class="eye">{E(j["ort"])}</div><h1>{E(j["titel"])}</h1></div></section>
 <div class="w jd"><div><p class="lead">{E(j["tour"])} · {E(j["anstellung"])} · {E(j["arbeitgeber"])}</p><div class="facts">{facts}</div>
