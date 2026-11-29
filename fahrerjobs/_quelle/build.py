@@ -23,6 +23,15 @@ def up(h):
 def hreflang(path_de="index.html"):
     out = f'<link rel="alternate" hreflang="de" href="{SITE}">' + "".join(f'<link rel="alternate" hreflang="{l}" href="{SITE}{l}/">' for l in LANGS[1:])
     return out + f'<link rel="alternate" hreflang="x-default" href="{SITE}">'
+def fakten_ok(j):
+    import re
+    return bool(re.search(r"\d", j.get("lohn",""))) and not re.search(r"anfrage|absprache|gespräch", j.get("heimkehr","")+" ", re.I) and bool(j.get("fahrzeug","").strip())
+def badges(j, L=None):
+    L = L or {"fakt":"Fakten komplett","ans":"Antwort in 48 h"}
+    out = ""
+    if fakten_ok(j): out += f'<span class="fb">✓ {L["fakt"]}</span>'
+    if j.get("antwort48"): out += f'<span class="fb">⏱ {L["ans"]}</span>'
+    return f'<div class="fbs">{out}</div>' if out else ""
 def fmt_d(d): y,m,t = d.split("-"); return f"{t}.{m}.{y}"
 def news_cards(items, p=""):
     return "".join(f'''<article class="nw rv"><div class="nw-m"><time datetime="{n["datum"]}">{fmt_d(n["datum"])}</time><span>{E(n["tag"])}</span></div><h3>{E(n["titel"])}</h3><p>{E(n["text"])}</p><a href="{E(n["url"])}" target="_blank" rel="noopener nofollow">Quelle: {E(n["quelle"])} ↗</a></article>''' for n in items)
@@ -51,7 +60,7 @@ def foot(p=""):
     return f'''<footer><div class="w"><div><a class="logo" href="{p}index.html">{LOGO}<b>FAHRERJOBS</b><i>DIREKT</i></a>
 <p style="max-width:420px">Das Stellenportal nur für Berufskraftfahrer – LKW, Bus und Zustellung. Ein Angebot von PS Personalvermittlung, Sulzfeld.</p>
 <p>© {y} PS Personalvermittlung · Inhaber Kemalj Sait</p></div>
-<div><nav><a href="{p}index.html#jobs">Jobs</a><a href="{p}arbeitgeber.html">Arbeitgeber</a><a href="{p}impressum.html">Impressum</a><a href="{p}datenschutz.html">Datenschutz</a><a href="{p}agb.html">AGB</a><a href="https://www.ps-personalvermittlung.de/">PS Personalvermittlung</a></nav>
+<div><nav><a href="{p}index.html#jobs">Jobs</a><a href="{p}arbeitgeber.html">Arbeitgeber</a><a href="{p}impressum.html">Impressum</a><a href="{p}datenschutz.html">Datenschutz</a><a href="{p}agb.html">AGB</a><a href="{p}visum/index.html">Visum-Lotse</a><a href="https://www.ps-personalvermittlung.de/">PS Personalvermittlung</a></nav>
 <p><a href="tel:{TEL.replace(' ','')}">{TEL}</a> · <a href="mailto:{MAIL}">{MAIL}</a></p><p class="lng">{" · ".join(f'<a href="{p}{"" if l=="de" else l+"/"}index.html" hreflang="{l}">{LNAME[l]}</a>' for l in LANGS)}</p></div></div></footer>
 <div class="ios" id="iosHint" hidden role="dialog" aria-label="App installieren"><div><b>App auf den Home-Bildschirm</b><p>Tippe unten auf <span class="sh" aria-label="Teilen">⬆︎</span> <b>Teilen</b> und dann auf <b>„Zum Home-Bildschirm“</b>.</p><button type="button" class="btn y" id="iosOk">Verstanden</button></div></div>
 <script>window.SWP="{p}";</script><script src="{p}app.js?v={VER}"></script></body></html>'''
@@ -81,16 +90,17 @@ APPLY = f'''<form class="f rv" id="apply" action="https://formsubmit.co/{MAIL}" 
 <label><span data-t="tour">Wunsch</span><select name="Wunsch"><option value="">–</option><option>Nahverkehr – jeden Abend zu Hause</option><option>Fernverkehr</option><option>Linienbus / Reisebus</option><option>Zustellung / Kurier</option><option>Egal – Hauptsache guter Job</option></select></label>
 <div class="r2"><label class="file"><span data-t="cv">Lebenslauf (optional)</span><input type="file" name="Lebenslauf" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.heic"></label>
 <label class="file"><span data-t="lf">Führerschein-Foto (optional)</span><input type="file" name="Fuehrerschein_Foto" accept=".pdf,.jpg,.jpeg,.png,.heic"></label></div>
+<label class="cons"><input type="checkbox" name="JobAlarm" value="JA"><span data-t="alarm">Ja, schickt mir neue passende Jobs per WhatsApp (Job-Alarm, jederzeit abbestellbar).</span></label>
 <label class="cons"><input type="checkbox" name="Einwilligung" value="JA" required><span data-t="cons">Ich bin einverstanden, dass PS Personalvermittlung meine Angaben speichert, mir passende Fahrerjobs vorschlägt und ein anonymisiertes Profil (ohne Name, Kontaktdaten und Foto) an Arbeitgeber zeigt. Meine Kontaktdaten gibt es erst nach meinem OK. Kostenlos für mich. Widerruf jederzeit per Nachricht. Details: Datenschutz.</span></label>
 <button class="btn y" type="submit" data-t="send">Bewerbung abschicken →</button>
 <p class="note" data-t="free">100 % kostenlos für Fahrer. Kein Konto, kein Passwort.</p></form>'''
 
 I18N = {
- "en":{"name":"First and last name *","tel":"Phone / WhatsApp *","mail":"Email (optional)","lic":"Licence & documents","exp":"Experience as a driver","de":"German level","live":"I live in *","nat":"Nationality *","geo":"We currently only place drivers who live in or are citizens of the EU or the Western Balkans.","tour":"Preference","cv":"CV (optional)","lf":"Photo of driving licence (optional)","cons":"I agree that PS Personalvermittlung stores my data, suggests suitable driver jobs and shows an anonymous profile (no name, contact details or photo) to employers. My contact details are only shared after my OK. Free for me. I can withdraw at any time.","send":"Send application →","free":"100 % free for drivers. No account, no password."},
- "pl":{"name":"Imię i nazwisko *","tel":"Telefon / WhatsApp *","mail":"E-mail (opcjonalnie)","lic":"Prawo jazdy i dokumenty","exp":"Doświadczenie jako kierowca","de":"Znajomość niemieckiego","live":"Mieszkam w *","nat":"Obywatelstwo *","geo":"Obecnie pośredniczymy tylko kierowcom z UE lub Bałkanów Zachodnich.","tour":"Preferencje","cv":"CV (opcjonalnie)","lf":"Zdjęcie prawa jazdy (opcjonalnie)","cons":"Zgadzam się, aby PS Personalvermittlung przechowywała moje dane, proponowała mi oferty i pokazywała pracodawcom anonimowy profil (bez imienia, kontaktu i zdjęcia). Dane kontaktowe tylko za moją zgodą. Bezpłatnie. Mogę w każdej chwili odwołać zgodę.","send":"Wyślij zgłoszenie →","free":"100 % za darmo dla kierowców. Bez konta i hasła."},
- "ro":{"name":"Nume și prenume *","tel":"Telefon / WhatsApp *","mail":"E-mail (opțional)","lic":"Permis și documente","exp":"Experiență ca șofer","de":"Nivel de germană","live":"Locuiesc în *","nat":"Cetățenie *","geo":"Momentan plasăm doar șoferi din UE sau din Balcanii de Vest.","tour":"Preferință","cv":"CV (opțional)","lf":"Fotografie permis (opțional)","cons":"Sunt de acord ca PS Personalvermittlung să-mi păstreze datele, să-mi propună locuri de muncă și să arate angajatorilor un profil anonim (fără nume, contact și fotografie). Datele de contact doar cu acordul meu. Gratuit. Pot retrage acordul oricând.","send":"Trimite candidatura →","free":"100 % gratuit pentru șoferi. Fără cont, fără parolă."},
- "sq":{"name":"Emri dhe mbiemri *","tel":"Telefon / WhatsApp *","mail":"E-mail (opsionale)","lic":"Patenta dhe dokumentet","exp":"Përvoja si shofer","de":"Niveli i gjermanishtes","live":"Jetoj në *","nat":"Shtetësia *","geo":"Aktualisht ndërmjetësojmë vetëm shoferë nga BE ose Ballkani Perëndimor.","tour":"Dëshira","cv":"CV (opsionale)","lf":"Foto e patentës (opsionale)","cons":"Pajtohem që PS Personalvermittlung të ruajë të dhënat e mia, të më propozojë punë dhe t'u tregojë punëdhënësve një profil anonim (pa emër, kontakt dhe foto). Kontakti vetëm me miratimin tim. Falas. Mund ta tërheq pëlqimin në çdo kohë.","send":"Dërgo aplikimin →","free":"100 % falas për shoferët. Pa llogari, pa fjalëkalim."},
- "bs":{"name":"Ime i prezime *","tel":"Telefon / WhatsApp *","mail":"E-mail (opciono)","lic":"Vozačka dozvola i dokumenti","exp":"Iskustvo kao vozač","de":"Znanje njemačkog","live":"Živim u *","nat":"Državljanstvo *","geo":"Trenutno posredujemo samo vozačima iz EU ili Zapadnog Balkana.","tour":"Želja","cv":"Biografija (opciono)","lf":"Fotografija vozačke (opciono)","cons":"Slažem se da PS Personalvermittlung čuva moje podatke, predlaže mi poslove i poslodavcima prikazuje anonimni profil (bez imena, kontakta i slike). Kontakt samo uz moju saglasnost. Besplatno. Saglasnost mogu povući bilo kada.","send":"Pošalji prijavu →","free":"100 % besplatno za vozače. Bez naloga i lozinke."}}
+ "en":{"alarm":"Yes, send me new matching jobs via WhatsApp (job alert, cancel any time).","name":"First and last name *","tel":"Phone / WhatsApp *","mail":"Email (optional)","lic":"Licence & documents","exp":"Experience as a driver","de":"German level","live":"I live in *","nat":"Nationality *","geo":"We currently only place drivers who live in or are citizens of the EU or the Western Balkans.","tour":"Preference","cv":"CV (optional)","lf":"Photo of driving licence (optional)","cons":"I agree that PS Personalvermittlung stores my data, suggests suitable driver jobs and shows an anonymous profile (no name, contact details or photo) to employers. My contact details are only shared after my OK. Free for me. I can withdraw at any time.","send":"Send application →","free":"100 % free for drivers. No account, no password."},
+ "pl":{"alarm":"Tak, wysyłajcie mi nowe pasujące oferty przez WhatsApp (można zrezygnować w każdej chwili).","name":"Imię i nazwisko *","tel":"Telefon / WhatsApp *","mail":"E-mail (opcjonalnie)","lic":"Prawo jazdy i dokumenty","exp":"Doświadczenie jako kierowca","de":"Znajomość niemieckiego","live":"Mieszkam w *","nat":"Obywatelstwo *","geo":"Obecnie pośredniczymy tylko kierowcom z UE lub Bałkanów Zachodnich.","tour":"Preferencje","cv":"CV (opcjonalnie)","lf":"Zdjęcie prawa jazdy (opcjonalnie)","cons":"Zgadzam się, aby PS Personalvermittlung przechowywała moje dane, proponowała mi oferty i pokazywała pracodawcom anonimowy profil (bez imienia, kontaktu i zdjęcia). Dane kontaktowe tylko za moją zgodą. Bezpłatnie. Mogę w każdej chwili odwołać zgodę.","send":"Wyślij zgłoszenie →","free":"100 % za darmo dla kierowców. Bez konta i hasła."},
+ "ro":{"alarm":"Da, trimiteți-mi joburi noi potrivite pe WhatsApp (mă pot dezabona oricând).","name":"Nume și prenume *","tel":"Telefon / WhatsApp *","mail":"E-mail (opțional)","lic":"Permis și documente","exp":"Experiență ca șofer","de":"Nivel de germană","live":"Locuiesc în *","nat":"Cetățenie *","geo":"Momentan plasăm doar șoferi din UE sau din Balcanii de Vest.","tour":"Preferință","cv":"CV (opțional)","lf":"Fotografie permis (opțional)","cons":"Sunt de acord ca PS Personalvermittlung să-mi păstreze datele, să-mi propună locuri de muncă și să arate angajatorilor un profil anonim (fără nume, contact și fotografie). Datele de contact doar cu acordul meu. Gratuit. Pot retrage acordul oricând.","send":"Trimite candidatura →","free":"100 % gratuit pentru șoferi. Fără cont, fără parolă."},
+ "sq":{"alarm":"Po, më dërgoni punë të reja të përshtatshme në WhatsApp (mund të çregjistrohem kur të dua).","name":"Emri dhe mbiemri *","tel":"Telefon / WhatsApp *","mail":"E-mail (opsionale)","lic":"Patenta dhe dokumentet","exp":"Përvoja si shofer","de":"Niveli i gjermanishtes","live":"Jetoj në *","nat":"Shtetësia *","geo":"Aktualisht ndërmjetësojmë vetëm shoferë nga BE ose Ballkani Perëndimor.","tour":"Dëshira","cv":"CV (opsionale)","lf":"Foto e patentës (opsionale)","cons":"Pajtohem që PS Personalvermittlung të ruajë të dhënat e mia, të më propozojë punë dhe t'u tregojë punëdhënësve një profil anonim (pa emër, kontakt dhe foto). Kontakti vetëm me miratimin tim. Falas. Mund ta tërheq pëlqimin në çdo kohë.","send":"Dërgo aplikimin →","free":"100 % falas për shoferët. Pa llogari, pa fjalëkalim."},
+ "bs":{"alarm":"Da, šaljite mi nove odgovarajuće poslove preko WhatsAppa (odjava bilo kada).","name":"Ime i prezime *","tel":"Telefon / WhatsApp *","mail":"E-mail (opciono)","lic":"Vozačka dozvola i dokumenti","exp":"Iskustvo kao vozač","de":"Znanje njemačkog","live":"Živim u *","nat":"Državljanstvo *","geo":"Trenutno posredujemo samo vozačima iz EU ili Zapadnog Balkana.","tour":"Želja","cv":"Biografija (opciono)","lf":"Fotografija vozačke (opciono)","cons":"Slažem se da PS Personalvermittlung čuva moje podatke, predlaže mi poslove i poslodavcima prikazuje anonimni profil (bez imena, kontakta i slike). Kontakt samo uz moju saglasnost. Besplatno. Saglasnost mogu povući bilo kada.","send":"Pošalji prijavu →","free":"100 % besplatno za vozače. Bez naloga i lozinke."}}
 
 # ---------------- Startseite ----------------
 def index():
@@ -115,12 +125,13 @@ def index():
 <section id="jobs"><div class="w">
 <div class="eye rv">Aktuelle Stellen</div><h2 class="rv">Finde deinen <em>nächsten Bock.</em></h2>
 <div class="bar rv"><div class="seg" id="cat" role="group" aria-label="Kategorie"><button aria-pressed="true" data-c="">Alle</button><button aria-pressed="false" data-c="lkw">LKW</button><button aria-pressed="false" data-c="bus">Bus</button><button aria-pressed="false" data-c="zustellung">Zustellung</button></div>
-<label class="tog"><input type="checkbox" id="home"> Jeden Abend zu Hause</label>
+<label class="tog"><input type="checkbox" id="home"> Jeden Abend zu Hause</label><label class="tog"><input type="checkbox" id="lohn"> Nur mit Lohnangabe</label>
 <input class="search" id="q" type="search" placeholder="Ort, Land oder Stichwort …" aria-label="Jobs durchsuchen"></div>
 <div class="jobs" id="joblist"></div>
 </div></section>
 
 {partner_block()}
+{alarm_block("de")}
 <section class="news-s" style="padding-top:0"><div class="w">
 <div class="eye rv">Aktuell</div><h2 class="rv">Was Fahrer <em>wissen müssen.</em></h2>
 <p class="lead rv" style="margin-top:18px">Maut, Führerschein, Visum, Arbeitsmarkt – täglich geprüft, kurz erklärt, mit Quelle.</p>
@@ -136,6 +147,7 @@ def index():
 <div class="rv"><span class="n">04</span><h3>Echte Begleitung</h3><p>Hinter dem Portal steht PS Personalvermittlung: Hilfe bei Visum, Anerkennung und Code 95.</p></div>
 </div></div></section>
 
+{visum_teaser("de")}
 <section id="bewerben" style="background:var(--asph)"><div class="w ap">
 <div><div class="eye rv">Für Fahrer</div><div class="clock rv">60<span>s</span></div>
 <h2 class="rv" style="font-size:clamp(36px,4.6vw,64px);margin:18px 0">Kein Konto. <em>Kein Stress.</em></h2>
@@ -207,6 +219,12 @@ def arbeitgeber():
 <div class="rv"><h3>Bezahlen</h3><p>Sofort per Karte, Apple Pay, Google Pay oder PayPal. Rechnung kommt per E-Mail.</p></div>
 <div class="rv"><h3>Online & gestreut</h3><p>Wir prüfen kurz und schalten frei – inklusive Google for Jobs. Passende Fahrer schlagen wir Ihnen aktiv vor.</p></div>
 </div></div></section>
+<section style="padding-top:0"><div class="w"><div class="eye rv">Unsere Regeln</div><h2 class="rv">Darum bewerben sich <em>die Richtigen.</em></h2>
+<div class="usp" style="grid-template-columns:repeat(3,1fr)">
+<div class="rv"><span class="n">✓</span><h3>Fakten-Pflicht</h3><p>Jede Anzeige nennt Lohnspanne, Heimkehr-Rhythmus und Fahrzeug. Fahrer sehen sofort, ob der Job passt – Sie bekommen weniger Absagen nach dem ersten Telefonat.</p></div>
+<div class="rv"><span class="n">48h</span><h3>Antwort-Garantie</h3><p>Arbeitgeber, die jeder Bewerbung innerhalb von 48 Stunden antworten, tragen das Abzeichen „Antwort in 48 h“. Wer sich nicht daran hält, verliert es.</p></div>
+<div class="rv"><span class="n">ID</span><h3>Geprüfte Profile</h3><p>Im Fahrer-Pool tragen Profile das Siegel „Geprüft“, wenn wir Führerschein und Fahrerkarte im Original kontrolliert haben.</p></div>
+</div></div></section>
 <section id="preise" style="padding-top:0"><div class="w"><div class="eye rv">Preise</div><h2 class="rv">Gründungs-<em>angebot.</em></h2>
 <p class="lead rv" style="margin-top:18px">{E(CFG["angebotstext"])}</p>{pricing()}</div></section>
 <section id="anzeige" style="background:var(--asph)"><div class="w ap">
@@ -223,8 +241,11 @@ def arbeitgeber():
 <div id="stelle"><div class="r2"><label>Stellentitel *<input name="Stellentitel" placeholder="z. B. LKW-Fahrer CE Nahverkehr" required></label><label>Einsatzort *<input name="Einsatzort" placeholder="Ort / Region" required></label></div>
 <div style="margin-top:14px"><span class="note" style="font-weight:700;color:#D5DBE4">Benötigter Führerschein</span><div class="ck" style="margin-top:8px">{"".join(f'<label><input type="checkbox" name="Fuehrerschein" value="{k}">{k}</label>' for k in ["B","C1","C","CE","D","DE","Code 95","ADR"])}</div></div>
 <div class="r2" style="margin-top:14px"><label>Tour<select name="Tour"><option>Nahverkehr</option><option>Regionalverkehr</option><option>Fernverkehr</option><option>Linienverkehr</option><option>Reiseverkehr</option><option>Zustellung</option></select></label>
-<label>Heimkehr<select name="Heimkehr"><option>Täglich</option><option>Wochenende</option><option>Alle 2 Wochen</option><option>Nach Absprache</option></select></label></div>
-<div class="r2" style="margin-top:14px"><label>Fahrzeug<input name="Fahrzeug" placeholder="z. B. Sattelzug, Wechselbrücke, Linienbus"></label><label>Lohn / Gehalt<input name="Lohn" placeholder="z. B. ab 3.200 € brutto"></label></div>
+<label>Heimkehr *<select name="Heimkehr" required><option value="">Bitte wählen</option><option>Täglich</option><option>Wochenende</option><option>Alle 2 Wochen</option><option>Nach festem Rhythmus (in Beschreibung)</option></select></label></div>
+<label style="margin-top:14px">Fahrzeug *<input name="Fahrzeug" placeholder="z. B. Sattelzug, Wechselbrücke, Linienbus" required></label>
+<div class="r3" style="margin-top:14px"><label>Lohn von (€ brutto) *<input name="Lohn_von" type="number" inputmode="numeric" min="1" step="any" placeholder="z. B. 3200" required></label><label>bis (€ brutto)<input name="Lohn_bis" type="number" inputmode="numeric" min="1" step="any" placeholder="z. B. 3800"></label><label>pro<select name="Lohn_Einheit"><option>Monat</option><option>Stunde</option></select></label></div>
+<p class="note" style="margin:8px 0 0">Fakten-Pflicht: Lohnspanne, Heimkehr und Fahrzeug stehen auf jeder Anzeige. Genau das lesen Fahrer zuerst – Anzeigen mit Lohnangabe bekommen deutlich mehr passende Bewerbungen.</p>
+<label class="cons" style="margin-top:14px"><input type="checkbox" name="Antwortgarantie" value="JA"><span><b>Antwort-Garantie:</b> Wir antworten jeder Bewerbung innerhalb von 48 Stunden. Die Anzeige bekommt dafür das Abzeichen „Antwort in 48 h“.</span></label>
 <label style="margin-top:14px">Beschreibung *<textarea name="Beschreibung" placeholder="Aufgaben, Arbeitszeiten, Unterkunft, Extras …" required></textarea></label>
 <label class="file" style="margin-top:14px">Firmenlogo (PNG/JPG/SVG)<input type="file" name="Logo" accept=".png,.jpg,.jpeg,.svg,.webp"></label></div>
 <label class="cons"><input type="checkbox" name="AGB" value="akzeptiert" required><span>Ich akzeptiere die <a href="agb.html" target="_blank">AGB</a> und habe die <a href="datenschutz.html" target="_blank">Datenschutzerklärung</a> gelesen. Ich handle als Unternehmen.</span></label>
@@ -255,7 +276,7 @@ def jobpage(j):
     return head(f'{j["titel"]} – {j["ort"]} | Fahrerjobs direkt', f'{j["titel"]} in {j["ort"]}: {j["tour"]}, Führerschein {" + ".join(j["fuehrerschein"])}. Jetzt in 60 Sekunden bewerben.', f'stellen/{j["id"]}.html', f'<script type="application/ld+json">{json.dumps(ld,ensure_ascii=False)}</script>').replace('href="style.css','href="../style.css').replace('href="fonts/','href="../fonts/').replace('href="manifest.webmanifest','href="../manifest.webmanifest').replace('href="icons/','href="../icons/') + nav("../") + f'''
 <main><section class="ph"><div class="w"><div class="crumb"><a href="../index.html">Start</a> / <a href="../index.html#jobs">Jobs</a> / {E(j["titel"])}</div>
 <div class="eye">{E(j["ort"])}</div><h1>{E(j["titel"])}</h1></div></section>
-<div class="w jd"><div><p class="lead">{E(j["tour"])} · {E(j["anstellung"])} · {E(j["arbeitgeber"])}</p><div class="facts">{facts}</div>
+<div class="w jd"><div><p class="lead">{E(j["tour"])} · {E(j["anstellung"])} · {E(j["arbeitgeber"])}</p>{badges(j)}<div class="facts">{facts}</div>
 <h3 style="font-size:28px;margin-top:20px">Das bringst du mit / das erwartet dich</h3><ul>{"".join(f"<li>{E(x)}</li>" for x in j["punkte"])}</ul></div>
 <aside class="side"><span class="eye" style="margin:0">Bewerben in 60 s</span><p style="margin:0">Kein Konto, kein Lebenslauf nötig. Wir melden uns per WhatsApp.</p>
 <a class="btn y" href="../index.html?job={E(j["id"])}#bewerben">Jetzt bewerben →</a><a class="btn o" href="{WA}?text={E(("Hallo, ich interessiere mich für: "+j["titel"]+" – "+j["ort"]).replace(" ","%20"))}" target="_blank" rel="noopener">Per WhatsApp fragen</a>
@@ -274,27 +295,27 @@ LP = {
   "eye":"Drivers only · Truck · Bus · Delivery","h1":["Work in Germany.","Direct."],"lead":"Direct employment with a German employer – no temp agency. Every job shows what matters right away: licence, route, home time, vehicle.",
   "cta":["Show jobs →","Apply now"],"why":[["Contract with the employer","You don't work through a temp agency – you sign directly with the German company."],["Free for drivers","You pay nothing – not for applying, not for placement."],["Help with visa & papers","We help with documents, visa, licence recognition and Code 95."]],
   "jobs":"Current jobs","note":"Job descriptions are in German. Questions? Message us on WhatsApp.","apply":["Apply in 60 seconds","No account, no password. We'll get back to you via WhatsApp or phone."],
-  "lbl":{"lic":"Licence","tour":"Route","home":"Home time","veh":"Vehicle","go":"Details & apply","top":"TOP JOB"},"geo":"For drivers who live in or are citizens of the EU or the Western Balkans.","wa":"Message us on WhatsApp"},
+  "lbl":{"fakt":"Full facts","ans":"Reply within 48 h","lic":"Licence","tour":"Route","home":"Home time","veh":"Vehicle","go":"Details & apply","top":"TOP JOB"},"geo":"For drivers who live in or are citizens of the EU or the Western Balkans.","wa":"Message us on WhatsApp"},
  "pl":{"title":"Praca dla kierowców w Niemczech – C+E, autobus, dostawy | Fahrerjobs direkt","desc":"Oferty pracy dla zawodowych kierowców w Niemczech: ciężarówka C+E, autobus D, dostawy. Zgłoszenie w 60 sekund – bezpłatnie, bez konta.",
   "eye":"Tylko dla kierowców · Ciężarówka · Autobus · Dostawy","h1":["Praca w Niemczech.","Bezpośrednio."],"lead":"Zatrudnienie bezpośrednio u niemieckiego pracodawcy – bez agencji pracy tymczasowej. Każda oferta od razu pokazuje to, co ważne: prawo jazdy, trasę, powroty do domu i pojazd.",
   "cta":["Pokaż oferty →","Wyślij zgłoszenie"],"why":[["Umowa z pracodawcą","Nie pracujesz przez agencję pracy tymczasowej – umowę podpisujesz bezpośrednio z niemiecką firmą."],["Bezpłatnie dla kierowców","Nie płacisz nic – ani za zgłoszenie, ani za pośrednictwo."],["Pomoc na starcie","Pomagamy w dokumentach i w pierwszych krokach w Niemczech."]],
   "jobs":"Aktualne oferty","note":"Opisy ofert są po niemiecku. Pytania? Napisz do nas na WhatsApp.","apply":["Zgłoszenie w 60 sekund","Bez konta i bez hasła. Odezwiemy się przez WhatsApp lub telefonicznie."],
-  "lbl":{"lic":"Prawo jazdy","tour":"Trasa","home":"Powrót do domu","veh":"Pojazd","go":"Szczegóły i zgłoszenie","top":"TOP"},"geo":"Dla kierowców mieszkających w UE lub na Bałkanach Zachodnich albo mających ich obywatelstwo.","wa":"Napisz na WhatsApp"},
+  "lbl":{"fakt":"Pełne informacje","ans":"Odpowiedź w 48 h","lic":"Prawo jazdy","tour":"Trasa","home":"Powrót do domu","veh":"Pojazd","go":"Szczegóły i zgłoszenie","top":"TOP"},"geo":"Dla kierowców mieszkających w UE lub na Bałkanach Zachodnich albo mających ich obywatelstwo.","wa":"Napisz na WhatsApp"},
  "ro":{"title":"Locuri de muncă pentru șoferi în Germania – C+E, autobuz, livrări | Fahrerjobs direkt","desc":"Oferte pentru șoferi profesioniști în Germania: camion C+E, autobuz D, livrări. Candidezi în 60 de secunde – gratuit, fără cont.",
   "eye":"Doar pentru șoferi · Camion · Autobuz · Livrări","h1":["Muncă în Germania.","Direct."],"lead":"Angajare directă la un angajator german – fără agenție de muncă temporară. Fiecare ofertă îți arată imediat ce contează: permisul, traseul, întoarcerea acasă și vehiculul.",
   "cta":["Arată ofertele →","Trimite candidatura"],"why":[["Contract cu angajatorul","Nu lucrezi prin agenție de muncă temporară – semnezi contractul direct cu firma germană."],["Gratuit pentru șoferi","Nu plătești nimic – nici pentru candidatură, nici pentru intermediere."],["Sprijin la început","Te ajutăm cu documentele și cu primii pași în Germania."]],
   "jobs":"Oferte actuale","note":"Descrierile ofertelor sunt în germană. Întrebări? Scrie-ne pe WhatsApp.","apply":["Candidatură în 60 de secunde","Fără cont, fără parolă. Te contactăm pe WhatsApp sau telefonic."],
-  "lbl":{"lic":"Permis","tour":"Traseu","home":"Acasă","veh":"Vehicul","go":"Detalii și candidatură","top":"TOP"},"geo":"Pentru șoferi care locuiesc în UE sau în Balcanii de Vest ori au cetățenia acestor țări.","wa":"Scrie-ne pe WhatsApp"},
+  "lbl":{"fakt":"Informații complete","ans":"Răspuns în 48 h","lic":"Permis","tour":"Traseu","home":"Acasă","veh":"Vehicul","go":"Detalii și candidatură","top":"TOP"},"geo":"Pentru șoferi care locuiesc în UE sau în Balcanii de Vest ori au cetățenia acestor țări.","wa":"Scrie-ne pe WhatsApp"},
  "sq":{"title":"Punë për shoferë në Gjermani – C+E, autobus, shpërndarje | Fahrerjobs direkt","desc":"Oferta pune për shoferë profesionistë në Gjermani: kamion C+E, autobus D, shpërndarje. Apliko në 60 sekonda – falas, pa llogari.",
   "eye":"Vetëm për shoferë · Kamion · Autobus · Shpërndarje","h1":["Punë në Gjermani.","Direkt."],"lead":"Punësim direkt te një punëdhënës gjerman – pa agjenci pune të përkohshme. Çdo ofertë tregon menjëherë atë që ka rëndësi: patentën, linjën, kthimin në shtëpi dhe mjetin.",
   "cta":["Shiko ofertat →","Apliko tani"],"why":[["Kontratë me punëdhënësin","Nuk punon përmes agjencisë – kontratën e nënshkruan direkt me firmën gjermane."],["Falas për shoferët","Nuk paguan asgjë – as për aplikimin, as për ndërmjetësimin."],["Ndihmë për vizën","Të ndihmojmë me dokumentet, vizën, njohjen e patentës dhe Kodin 95."]],
   "jobs":"Ofertat aktuale","note":"Përshkrimet e ofertave janë në gjermanisht. Pyetje? Na shkruaj në WhatsApp.","apply":["Apliko në 60 sekonda","Pa llogari, pa fjalëkalim. Të kontaktojmë në WhatsApp ose me telefon."],
-  "lbl":{"lic":"Patenta","tour":"Linja","home":"Kthimi në shtëpi","veh":"Mjeti","go":"Detajet dhe aplikimi","top":"TOP"},"geo":"Për shoferë që jetojnë në BE ose në Ballkanin Perëndimor ose kanë shtetësinë e këtyre vendeve.","wa":"Na shkruaj në WhatsApp"},
+  "lbl":{"fakt":"Informacion i plotë","ans":"Përgjigje brenda 48 orësh","lic":"Patenta","tour":"Linja","home":"Kthimi në shtëpi","veh":"Mjeti","go":"Detajet dhe aplikimi","top":"TOP"},"geo":"Për shoferë që jetojnë në BE ose në Ballkanin Perëndimor ose kanë shtetësinë e këtyre vendeve.","wa":"Na shkruaj në WhatsApp"},
  "bs":{"title":"Posao za vozače u Njemačkoj – C+E, autobus, dostava | Fahrerjobs direkt","desc":"Ponude za profesionalne vozače u Njemačkoj: kamion C+E, autobus D, dostava. Prijava za 60 sekundi – besplatno, bez naloga.",
   "eye":"Samo za vozače · Kamion · Autobus · Dostava","h1":["Posao u Njemačkoj.","Direktno."],"lead":"Direktno zaposlenje kod njemačkog poslodavca – bez agencije za privremeno zapošljavanje. Svaka ponuda odmah pokazuje ono što je važno: vozačku, turu, povratak kući i vozilo.",
   "cta":["Prikaži ponude →","Prijavi se"],"why":[["Ugovor s poslodavcem","Ne radiš preko agencije – ugovor potpisuješ direktno s njemačkom firmom."],["Besplatno za vozače","Ne plaćaš ništa – ni prijavu, ni posredovanje."],["Pomoć oko vize","Pomažemo s dokumentima, vizom, priznavanjem vozačke i Kodom 95."]],
   "jobs":"Aktuelne ponude","note":"Opisi ponuda su na njemačkom. Pitanja? Piši nam na WhatsApp.","apply":["Prijava za 60 sekundi","Bez naloga, bez lozinke. Javljamo se preko WhatsAppa ili telefonom."],
-  "lbl":{"lic":"Vozačka","tour":"Tura","home":"Povratak kući","veh":"Vozilo","go":"Detalji i prijava","top":"TOP"},"geo":"Za vozače koji žive u EU ili na Zapadnom Balkanu ili imaju državljanstvo tih zemalja.","wa":"Piši nam na WhatsApp"}}
+  "lbl":{"fakt":"Sve informacije","ans":"Odgovor za 48 h","lic":"Vozačka","tour":"Tura","home":"Povratak kući","veh":"Vozilo","go":"Detalji i prijava","top":"TOP"},"geo":"Za vozače koji žive u EU ili na Zapadnom Balkanu ili imaju državljanstvo tih zemalja.","wa":"Piši nam na WhatsApp"}}
 
 def langpage(l):
     t = LP[l]
@@ -310,6 +331,8 @@ def langpage(l):
 <section style="padding-top:40px"><div class="w"><div class="usp" style="grid-template-columns:repeat(3,1fr)">{"".join(f'<div class="rv"><span class="n">0{i+1}</span><h3>{E(a)}</h3><p>{E(c)}</p></div>' for i,(a,c) in enumerate(t["why"]))}</div></div></section>
 <section id="jobs" style="padding-top:0"><div class="w"><div class="eye rv">{E(t["jobs"])}</div><p class="note rv" style="margin-bottom:22px">{E(t["note"])}</p><div class="jobs" id="joblist"></div></div></section>
 {partner_block("../")}
+{alarm_block(l)}
+{visum_teaser(l, "../")}
 <section id="bewerben" style="background:var(--asph)"><div class="w ap">
 <div><div class="clock rv">60<span>s</span></div><h2 class="rv" style="font-size:clamp(36px,4.6vw,64px);margin:18px 0">{E(t["apply"][0])}</h2>
 <p class="lead rv">{E(t["apply"][1])}</p>
@@ -330,6 +353,71 @@ def preise_js():
     if WERBUNG_AKTIV: d["werbung"] = {"name":CFG["werbung"]["name"],"preis":CFG["werbung"]["preis"]}
     return d
 
+
+ALARM = {
+ "de":["Job-Alarm aufs Handy","Neue Jobs, die zu deinem Führerschein passen, kommen per WhatsApp – in deiner Sprache. Kostenlos, jederzeit abbestellbar.","Job-Alarm per WhatsApp","Hallo, ich möchte den Job-Alarm (Deutsch). Führerschein: … Wohnort/Land: …"],
+ "en":["Job alerts on your phone","New jobs that match your licence come via WhatsApp – in your language. Free, cancel any time.","Get job alerts on WhatsApp","Hello, I would like job alerts (English). Licence: … Country/city: …"],
+ "pl":["Powiadomienia o pracy na telefon","Nowe oferty pasujące do Twojego prawa jazdy dostaniesz przez WhatsApp – w Twoim języku. Bezpłatnie, możesz zrezygnować w każdej chwili.","Powiadomienia przez WhatsApp","Dzień dobry, chcę otrzymywać powiadomienia o pracy (polski). Prawo jazdy: … Kraj/miasto: …"],
+ "ro":["Alerte de joburi pe telefon","Joburile noi potrivite permisului tău vin pe WhatsApp – în limba ta. Gratuit, te poți dezabona oricând.","Alerte pe WhatsApp","Bună ziua, vreau alerte de joburi (română). Permis: … Țara/orașul: …"],
+ "sq":["Njoftime pune në telefon","Punët e reja që i përshtaten patentës sate vijnë në WhatsApp – në gjuhën tënde. Falas, mund të çregjistrohesh kur të duash.","Njoftime në WhatsApp","Përshëndetje, dua njoftime pune (shqip). Patenta: … Shteti/qyteti: …"],
+ "bs":["Obavještenja o poslu na mobitel","Novi poslovi za tvoju vozačku stižu preko WhatsAppa – na tvom jeziku. Besplatno, možeš se odjaviti bilo kada.","Obavještenja na WhatsApp","Zdravo, želim obavještenja o poslovima (BHS). Vozačka: … Država/grad: …"]}
+def alarm_block(l):
+    t = ALARM[l]; ch = CFG.get("whatsapp_kanal",{}).get(l,"")
+    import urllib.parse
+    href = ch or (WA + "?text=" + urllib.parse.quote("JOB-ALARM – " + t[3]))
+    return f'''<section class="alarm-s" style="padding-top:0"><div class="w"><div class="alarm rv"><div class="al-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></div>
+<div><h2>{E(t[0])}</h2><p>{E(t[1])}</p></div><a class="btn wa" href="{E(href)}" target="_blank" rel="noopener">{E(t[2])} →</a></div></div></section>'''
+
+VIS = json.load(open(f"{SRC}/visum.json", encoding="utf8"))
+VTEASE = {"de":["Visum-Lotse","Vom Westbalkan zum Fahrerjob in Deutschland – Schritt für Schritt, für jedes Land."],
+ "sq":["Udhëzues për vizën","Nga Ballkani Perëndimor te një punë shoferi në Gjermani – hap pas hapi."],
+ "bs":["Vodič za vizu","Sa Zapadnog Balkana do posla vozača u Njemačkoj – korak po korak."],
+ "en":["Visa guide","From the Western Balkans to a driving job in Germany – step by step."]}
+def visum_teaser(l, p=""):
+    if l not in VTEASE: return ""
+    t = VTEASE[l]
+    chips = "".join(f'<a class="chip" href="{p}visum/{c["slug"]}.html">{E(c["de"] if l=="de" else c["name"])}</a>' for c in VIS["laender"])
+    return f'<section style="padding-top:0"><div class="w"><div class="vt rv"><div class="eye">{E(t[0])}</div><p class="lead" style="margin:0 0 18px">{E(t[1])}</p><div class="chips">{chips}</div></div></div></section>'
+
+def fs_text(c, T):
+    s = T["frei"] if c["fs"]=="frei" else (T["neu"] or T["frei"])
+    s = s.replace("{land}", c["de"]).replace("{aus}", c["aus"])
+    if c["extra"]: s += T.get(c["extra"],"")
+    return s
+
+def visum_country(c):
+    l = c["lang"]; T = VIS["t"][l]
+    land = c["de"] if l=="de" else c["name"]
+    sq = T["sqlang"]
+    steps = ""
+    for i,(h,txt) in enumerate(T["s"]):
+        txt = txt.replace("{stadt}", c["stadt_loc"]).replace("{fs}", fs_text(c,T)).replace("{sq}", sq)
+        steps += f'<li class="rv"><span class="vn">{i+1}</span><div><h3>{E(h)}</h3><p>{E(txt)}</p></div></li>'
+    title = T["title"].replace("{land}", land).replace("{aus}", c["aus"])
+    lp = l if l in LANGS else "en"
+    h = head(title+" | Fahrerjobs direkt", T["intro"], f"visum/{c['slug']}.html").replace('<html lang="de">', f'<html lang="{l}">')
+    src = "".join(f'<li><a href="{u}" target="_blank" rel="noopener">{E(n)}</a></li>' for n,u in VIS["quellen"])
+    return up(h) + nav("../") + f'''
+<main><section class="ph"><div class="w"><div class="crumb"><a href="../{lp}/index.html">Fahrerjobs direkt</a> / <a href="index.html">Visum</a> / {E(land)}</div><div class="eye">{E(VTEASE.get(l,VTEASE["en"])[0])} · {E(land)}</div>
+<h1 style="font-size:clamp(40px,7vw,96px)">{E(title)}</h1><p class="lead" style="margin-top:22px">{E(T["intro"])}</p>
+<p style="margin-top:26px"><a class="btn y" href="../{lp}/index.html#bewerben">{E(T["cta"])} →</a></p></div></section>
+<section style="padding-top:10px"><div class="w vg"><ol class="vsteps">{steps}</ol>
+<aside><div class="vbox rv"><h3>{E(T["a45t"])}</h3><p>{E(T["a45"])}</p></div><div class="vbox rv"><h3>{E(T["wbt"])}</h3><p>{E(T["wb"])}</p></div>
+<div class="vbox rv hl"><p style="margin:0 0 14px;font-weight:700">{E(T["help"])}</p><a class="btn y" href="../{lp}/index.html#bewerben" style="width:100%">{E(T["cta"])} →</a></div></aside></div>
+<div class="w"><p class="note" style="margin-top:34px">{E(T["disc"].replace("{stand}", VIS["stand"]))}</p><div class="note"><b>{E(T["src"])}:</b><ul class="vsrc">{src}</ul></div></div></section></main>''' + foot("../")
+
+def visum_index():
+    T = VIS["t"]["de"]
+    rows = "".join(f'<tr><td><a href="{c["slug"]}.html">{E(c["de"])}</a></td><td>{"ohne Prüfung umschreibbar" if c["fs"]=="frei" else "neu erwerben (in DE, mit Arbeitsvertrag möglich)"}</td><td>Deutsche Botschaft {E(c["stadt"])}</td><td><a href="{c["slug"]}.html">{ {"sq":"Shqip","bs":"BHS","en":"English"}[c["lang"]] } →</a></td></tr>' for c in VIS["laender"])
+    steps = "".join(f'<li class="rv"><span class="vn">{i+1}</span><div><h3>{E(h)}</h3><p>{E(txt.replace("{stadt}","deinem Land").replace("{fs}","Je nach Land ohne Prüfung umschreibbar oder in Deutschland neu zu erwerben – siehe Tabelle.").replace("{sq}",""))}</p></div></li>' for i,(h,txt) in enumerate(T["s"]))
+    src = "".join(f'<li><a href="{u}" target="_blank" rel="noopener">{E(n)}</a></li>' for n,u in VIS["quellen"])
+    return up(head("Visum-Lotse: Berufskraftfahrer vom Westbalkan nach Deutschland | Fahrerjobs direkt","Schritt für Schritt: Visum, § 24a BeschV, Führerschein-Umschreibung und Code 95 für LKW- und Busfahrer aus Albanien, Kosovo, Bosnien, Serbien, Montenegro und Nordmazedonien.","visum/")) + nav("../") + f'''
+<main><section class="ph"><div class="w"><div class="crumb"><a href="../index.html">Start</a> / Visum-Lotse</div><div class="eye">Visum-Lotse</div>
+<h1>Vom Westbalkan<br><em>ans Steuer.</em></h1><p class="lead" style="margin-top:22px">Für Fahrer und Arbeitgeber: Was Berufskraftfahrer aus den sechs Westbalkan-Staaten für einen Job in Deutschland brauchen – kurz, geprüft, mit Quellen.</p></div></section>
+<section style="padding-top:10px"><div class="w"><div class="tbl rv"><table><thead><tr><th>Land</th><th>Führerschein C/CE/D/DE</th><th>Visum bei</th><th>Lotse</th></tr></thead><tbody>{rows}</tbody></table></div>
+<div class="vg" style="margin-top:40px"><ol class="vsteps">{steps}</ol><aside><div class="vbox rv"><h3>{E(T["a45t"])}</h3><p>{E(T["a45"])}</p></div><div class="vbox rv"><h3>{E(T["wbt"])}</h3><p>{E(T["wb"])}</p></div><div class="vbox rv hl"><p style="margin:0 0 14px;font-weight:700">Arbeitgeber? Wir übernehmen Suche, Unterlagen und Begleitung bis zum Arbeitsbeginn.</p><a class="btn y" href="https://www.ps-personalvermittlung.de/" style="width:100%">PS Personalvermittlung →</a></div></aside></div>
+<p class="note" style="margin-top:34px">{E(T["disc"].replace("{stand}", VIS["stand"]))}</p><div class="note"><b>Quellen:</b><ul class="vsrc">{src}</ul></div></div></section></main>''' + foot("../")
+
 def build():
     if os.path.exists(OUT):
         for n in os.listdir(OUT):
@@ -347,11 +435,14 @@ def build():
              "impressum.html":legal("impressum"),"datenschutz.html":legal("datenschutz"),"agb.html":legal("agb")}
     pages["news.html"] = newspage()
     for n,c in pages.items(): open(f"{OUT}/{n}","w",encoding="utf8").write(c)
+    os.makedirs(f"{OUT}/visum", exist_ok=True)
+    open(f"{OUT}/visum/index.html","w",encoding="utf8").write(visum_index())
+    for c in VIS["laender"]: open(f"{OUT}/visum/{c['slug']}.html","w",encoding="utf8").write(visum_country(c))
     for l in LANGS[1:]:
         os.makedirs(f"{OUT}/{l}", exist_ok=True); open(f"{OUT}/{l}/index.html","w",encoding="utf8").write(langpage(l))
     for j in JOBS: open(f"{OUT}/stellen/{j['id']}.html","w",encoding="utf8").write(jobpage(j))
     # Sitemap + Job-Feed (für Jobbörsen)
-    urls = ["", "arbeitgeber.html", "news.html"] + [f"{l}/" for l in LANGS[1:]] + [f"stellen/{j['id']}.html" for j in JOBS]
+    urls = ["", "arbeitgeber.html", "news.html", "visum/"] + [f"visum/{c['slug']}.html" for c in VIS["laender"]] + [f"{l}/" for l in LANGS[1:]] + [f"stellen/{j['id']}.html" for j in JOBS]
     open(f"{OUT}/sitemap.xml","w").write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+"".join(f"<url><loc>{SITE}{u}</loc></url>" for u in urls)+"</urlset>")
     open(f"{OUT}/robots.txt","w").write(f"User-agent: *\nAllow: /\nDisallow: /danke-fahrer.html\nDisallow: /danke-arbeitgeber.html\nSitemap: {SITE}sitemap.xml\n")
     feed = '<?xml version="1.0" encoding="utf-8"?><source><publisher>Fahrerjobs direkt</publisher><publisherurl>'+SITE+'</publisherurl>'

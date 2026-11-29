@@ -13,7 +13,8 @@ var list=$("#joblist");
 if(list){
  var jobs=(window.JOBS||[]).filter(function(j){return!j.online_bis||new Date(j.online_bis+"T23:59:59")>=new Date()});
  jobs.sort(function(a,b){return(b.top?1:0)-(a.top?1:0)});
- var st={cat:"",lic:[],home:false,q:""};
+ var st={cat:"",lic:[],home:false,lohn:false,q:""};
+ var fok=function(j){return/\d/.test(j.lohn||"")&&!/anfrage|absprache|gespräch/i.test(j.heimkehr||"")&&!!(j.fahrzeug||"").trim()};
  var esc=function(s){return String(s||"").replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
  var licOk=function(j){if(!st.lic.length)return true;var need=j.fuehrerschein.filter(function(x){return x!=="Code 95"&&x!=="ADR"&&x!=="Fahrerkarte"});
   var has=st.lic,imp={"CE":["C","C1","B"],"C":["C1","B"],"C1":["B"],"DE":["D","B"],"D":["B"]};
@@ -23,6 +24,7 @@ if(list){
   var r=jobs.filter(function(j){
    if(st.cat&&j.kategorie!==st.cat)return false;
    if(st.home&&!/täglich/i.test(j.heimkehr))return false;
+   if(st.lohn&&!/\d/.test(j.lohn||""))return false;
    if(!licOk(j))return false;
    if(st.q){var t=(j.titel+" "+j.ort+" "+j.land+" "+j.tour+" "+j.punkte.join(" ")).toLowerCase();if(t.indexOf(st.q)<0)return false}
    return true});
@@ -30,12 +32,13 @@ if(list){
    var L=window.LBL||{};var ini=j.paket==="ps"?"PS":(j.arbeitgeber||"").split(/\s+/).map(function(w){return w[0]||""}).join("").slice(0,2).toUpperCase();
    return '<a class="job" href="'+(window.JOBBASE||"")+'stellen/'+esc(j.id)+'.html">'+(j.top?'<span class="badge">'+(L.top||"TOP-JOB")+'</span>':'')+
    '<div class="hd"><div class="lg">'+(j.logo?'<img src="'+esc(j.logo)+'" alt="">':esc(ini))+'</div><div><h3>'+esc(j.titel)+'</h3><div class="who">'+esc(j.ort)+' · '+esc(j.arbeitgeber)+'</div></div></div>'+
-   '<div class="facts"><div><small>'+(L.lic||"Führerschein")+'</small><b>'+esc(j.fuehrerschein.join(" + "))+'</b></div><div><small>'+(L.tour||"Tour")+'</small><b>'+esc(j.tour)+'</b></div><div><small>'+(L.home||"Heimkehr")+'</small><b>'+esc(j.heimkehr)+'</b></div><div><small>'+(L.veh||"Fahrzeug")+'</small><b>'+esc(j.fahrzeug)+'</b></div></div>'+
+   (fok(j)||j.antwort48?'<div class="fbs">'+(fok(j)?'<span class="fb">✓ '+(L.fakt||"Fakten komplett")+'</span>':'')+(j.antwort48?'<span class="fb">⏱ '+(L.ans||"Antwort in 48 h")+'</span>':'')+'</div>':'')+'<div class="facts"><div><small>'+(L.lic||"Führerschein")+'</small><b>'+esc(j.fuehrerschein.join(" + "))+'</b></div><div><small>'+(L.tour||"Tour")+'</small><b>'+esc(j.tour)+'</b></div><div><small>'+(L.home||"Heimkehr")+'</small><b>'+esc(j.heimkehr)+'</b></div><div><small>'+(L.veh||"Fahrzeug")+'</small><b>'+esc(j.fahrzeug)+'</b></div></div>'+
    '<span class="go">'+(L.go||"Details & bewerben")+' <span aria-hidden="true">→</span></span></a>'}).join("")
    :'<div class="empty"><b style="color:#fff;font-size:18px">Gerade keine passende Stelle.</b><br>Bewirb dich trotzdem – wir melden uns, sobald etwas Passendes reinkommt.<br><br><a class="btn y" href="#bewerben">Initiativ bewerben</a></div>';
   var c=$("#cntJobs");c&&(c.textContent=jobs.length)}
  $$("#cat button").forEach(function(b){b.addEventListener("click",function(){$$("#cat button").forEach(function(x){x.setAttribute("aria-pressed",x===b)});st.cat=b.dataset.c;render()})});
  $("#home")&&$("#home").addEventListener("change",function(e){st.home=e.target.checked;render()});
+ $("#lohn")&&$("#lohn").addEventListener("change",function(e){st.lohn=e.target.checked;render()});
  $("#q")&&$("#q").addEventListener("input",function(e){st.q=e.target.value.trim().toLowerCase();render()});
  $$("#licChips .chip").forEach(function(b){b.addEventListener("click",function(){var on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);var k=b.dataset.lic;
   if(k==="ADR"||k==="Code 95"){}else if(on)st.lic.push(k);else st.lic=st.lic.filter(function(x){return x!==k});
@@ -65,7 +68,7 @@ if(ap){
 var po=$("#post");
 if(po){
  var pk=Q.get("paket");if(pk&&po.Paket.querySelector('option[value="'+pk+'"]'))po.Paket.value=pk;
- function abo(){var a=po.Paket.value==="abo"||po.Paket.value==="werbung";$("#stelle").hidden=a;$$("#stelle input,#stelle textarea").forEach(function(i){if(i.name==="Stellentitel"||i.name==="Einsatzort"||i.name==="Beschreibung")i.required=!a})}
+ function abo(){var a=po.Paket.value==="abo"||po.Paket.value==="werbung";$("#stelle").hidden=a;$$("#stelle input,#stelle textarea,#stelle select").forEach(function(i){if(/^(Stellentitel|Einsatzort|Beschreibung|Fahrzeug|Lohn_von|Heimkehr)$/.test(i.name))i.required=!a})}
  po.Paket.addEventListener("change",abo);abo();
  po.addEventListener("submit",function(e){
   if(po._honey.value){e.preventDefault();return}

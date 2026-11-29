@@ -24,7 +24,8 @@
   "paket": "ps",
   "top": true,
   "online_seit": "2026-11-29",
-  "online_bis": "2027-03-31"
+  "online_bis": "2027-03-31",
+  "antwort48": true
  },
  {
   "id": "zusteller-b-bundesweit",
@@ -50,7 +51,8 @@
   "paket": "ps",
   "top": false,
   "online_seit": "2026-11-29",
-  "online_bis": "2027-03-31"
+  "online_bis": "2027-03-31",
+  "antwort48": true
  },
  {
   "id": "busfahrer-d-schwaben",
@@ -77,7 +79,8 @@
   "paket": "ps",
   "top": true,
   "online_seit": "2026-11-29",
-  "online_bis": "2027-03-31"
+  "online_bis": "2027-03-31",
+  "antwort48": true
  },
  {
   "id": "lkw-ce-polen",
@@ -103,6 +106,7 @@
   "paket": "ps",
   "top": false,
   "online_seit": "2026-11-29",
-  "online_bis": "2027-03-31"
+  "online_bis": "2027-03-31",
+  "antwort48": true
  }
 ]
