@@ -20,14 +20,14 @@ def head(title, desc, path="", extra=""):
 <title>{E(title)}</title><meta name="description" content="{E(desc)}"><link rel="canonical" href="{SITE}{path}">
 <meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:image" content="{MEDIA}lkw.jpg"><meta name="theme-color" content="#090B0E">
 <link rel="icon" href="data:image/svg+xml,{LOGO.replace('"',"'").replace('#','%23')}">
-<link rel="preload" href="fonts/anton.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css?v={VER}">{extra}</head><body>'''
+<link rel="preload" href="fonts/anton.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css?v={VER}"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Fahrerjobs"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">{extra}</head><body>'''
 
 def nav(prefix=""):
     p = prefix
     return f'''<header class="nav" id="nav"><div class="w">
 <a class="logo" href="{p}index.html" aria-label="Fahrerjobs direkt – Startseite">{LOGO}<b>FAHRERJOBS</b><i>DIREKT</i></a>
 <button class="burger" id="burger" aria-label="Menü öffnen" aria-expanded="false" aria-controls="menu"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
-<nav id="menu"><a href="{p}index.html#jobs">Jobs</a><a href="{p}index.html#bewerben">Für Fahrer</a><a href="{p}arbeitgeber.html">Für Arbeitgeber</a><a href="{p}arbeitgeber.html#preise">Preise</a><a class="btn y" href="{p}arbeitgeber.html#anzeige">Stellenanzeige aufgeben</a></nav>
+<nav id="menu"><a href="{p}index.html#jobs">Jobs</a><a href="{p}index.html#bewerben">Für Fahrer</a><a href="{p}arbeitgeber.html">Für Arbeitgeber</a><a href="{p}arbeitgeber.html#preise">Preise</a><button class="inst" type="button" data-inst hidden>App laden</button><a class="btn y" href="{p}arbeitgeber.html#anzeige">Stellenanzeige aufgeben</a></nav>
 </div></header>'''
 
 def foot(p=""):
@@ -37,7 +37,8 @@ def foot(p=""):
 <p>© {y} PS Personalvermittlung · Inhaber Kemalj Sait</p></div>
 <div><nav><a href="{p}index.html#jobs">Jobs</a><a href="{p}arbeitgeber.html">Arbeitgeber</a><a href="{p}impressum.html">Impressum</a><a href="{p}datenschutz.html">Datenschutz</a><a href="{p}agb.html">AGB</a><a href="https://www.ps-personalvermittlung.de/">PS Personalvermittlung</a></nav>
 <p><a href="tel:{TEL.replace(' ','')}">{TEL}</a> · <a href="mailto:{MAIL}">{MAIL}</a></p></div></div></footer>
-<script src="{p}app.js?v={VER}"></script></body></html>'''
+<div class="ios" id="iosHint" hidden role="dialog" aria-label="App installieren"><div><b>App auf den Home-Bildschirm</b><p>Tippe unten auf <span class="sh" aria-label="Teilen">⬆︎</span> <b>Teilen</b> und dann auf <b>„Zum Home-Bildschirm“</b>.</p><button type="button" class="btn y" id="iosOk">Verstanden</button></div></div>
+<script>window.SWP="{p}";</script><script src="{p}app.js?v={VER}"></script></body></html>'''
 
 # ---------------- Bewerbungsformular (mehrsprachig) ----------------
 EU = ["Belgien","Bulgarien","Dänemark","Deutschland","Estland","Finnland","Frankreich","Griechenland","Irland","Italien","Kroatien","Lettland","Litauen","Luxemburg","Malta","Niederlande","Österreich","Polen","Portugal","Rumänien","Schweden","Slowakei","Slowenien","Spanien","Tschechien","Ungarn","Zypern"]
@@ -216,7 +217,7 @@ def jobpage(j):
     if ld["hiringOrganization"]["sameAs"] is None: del ld["hiringOrganization"]["sameAs"]
     if j.get("logo"): ld["hiringOrganization"]["logo"] = j["logo"]
     facts = "".join(f'<div><small>{k}</small><b>{E(v)}</b></div>' for k,v in [("Führerschein"," + ".join(j["fuehrerschein"])),("Tour",j["tour"]),("Heimkehr",j["heimkehr"]),("Fahrzeug",j["fahrzeug"]),("Anstellung",j["anstellung"]),("Lohn",j["lohn"])])
-    return head(f'{j["titel"]} – {j["ort"]} | Fahrerjobs direkt', f'{j["titel"]} in {j["ort"]}: {j["tour"]}, Führerschein {" + ".join(j["fuehrerschein"])}. Jetzt in 60 Sekunden bewerben.', f'stellen/{j["id"]}.html', f'<script type="application/ld+json">{json.dumps(ld,ensure_ascii=False)}</script>').replace('href="style.css','href="../style.css').replace('href="fonts/','href="../fonts/') + nav("../") + f'''
+    return head(f'{j["titel"]} – {j["ort"]} | Fahrerjobs direkt', f'{j["titel"]} in {j["ort"]}: {j["tour"]}, Führerschein {" + ".join(j["fuehrerschein"])}. Jetzt in 60 Sekunden bewerben.', f'stellen/{j["id"]}.html', f'<script type="application/ld+json">{json.dumps(ld,ensure_ascii=False)}</script>').replace('href="style.css','href="../style.css').replace('href="fonts/','href="../fonts/').replace('href="manifest.webmanifest','href="../manifest.webmanifest').replace('href="icons/','href="../icons/') + nav("../") + f'''
 <main><section class="ph"><div class="w"><div class="crumb"><a href="../index.html">Start</a> / <a href="../index.html#jobs">Jobs</a> / {E(j["titel"])}</div>
 <div class="eye">{E(j["ort"])}</div><h1>{E(j["titel"])}</h1></div></section>
 <div class="w jd"><div><p class="lead">{E(j["tour"])} · {E(j["anstellung"])} · {E(j["arbeitgeber"])}</p><div class="facts">{facts}</div>
@@ -237,6 +238,12 @@ def build():
             if n != "fonts": (shutil.rmtree if os.path.isdir(f"{OUT}/{n}") else os.remove)(f"{OUT}/{n}")
     os.makedirs(f"{OUT}/stellen", exist_ok=True)
     for f in ("style.css","app.js"): shutil.copy(f"{SRC}/{f}", f"{OUT}/{f}")
+    shutil.copytree(f"{SRC}/icons", f"{OUT}/icons")
+    man = {"name":"Fahrerjobs direkt – Jobs nur für Fahrer","short_name":"Fahrerjobs","description":"LKW-, Bus- und Zustellfahrer-Jobs. Bewerben in 60 Sekunden.","lang":"de","start_url":"./index.html?app=1","scope":"./","id":"./","display":"standalone","orientation":"portrait","background_color":"#090B0E","theme_color":"#090B0E","categories":["business","productivity"],
+      "icons":[{"src":"icons/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icons/maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}],
+      "shortcuts":[{"name":"Jobs ansehen","url":"./index.html#jobs"},{"name":"Bewerben","url":"./index.html#bewerben"},{"name":"Anzeige aufgeben","url":"./arbeitgeber.html#anzeige"}]}
+    json.dump(man, open(f"{OUT}/manifest.webmanifest","w",encoding="utf8"), ensure_ascii=False, indent=1)
+    open(f"{OUT}/sw.js","w",encoding="utf8").write(open(f"{SRC}/sw.js",encoding="utf8").read().replace("__VER__",VER))
     json.dump(JOBS, open(f"{OUT}/jobs.json","w",encoding="utf8"), ensure_ascii=False, indent=1)
     pages = {"index.html":index(),"arbeitgeber.html":arbeitgeber(),"danke-fahrer.html":danke("fahrer"),"danke-arbeitgeber.html":danke("arbeitgeber"),
              "impressum.html":legal("impressum"),"datenschutz.html":legal("datenschutz"),"agb.html":legal("agb")}

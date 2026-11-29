@@ -91,4 +91,18 @@ if(pb){var k=Q.get("paket")||"",P=(window.PREISE||{})[k],L=(window.PAY||{})[k];
  $$("[data-count]").forEach(function(el){var t=+el.dataset.count,s=null;if(!t)return;function f(ts){s=s||ts;var p=Math.min((ts-s)/900,1);el.textContent=Math.round(t*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)}requestAnimationFrame(f)});
  document.addEventListener("pointermove",function(e){var el=e.target.closest&&e.target.closest(".job,.pk");if(!el)return;var r=el.getBoundingClientRect();el.style.setProperty("--mx",(e.clientX-r.left)+"px");el.style.setProperty("--my",(e.clientY-r.top)+"px")},{passive:true});
 })();
+
+/* App: Service Worker + Installieren */
+(function(){
+ if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register((window.SWP||"")+"sw.js").catch(function(){});
+ var btns=$$("[data-inst]"),dp=null,sa=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+ if(sa)return;
+ var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+ function show(){btns.forEach(function(b){b.hidden=false})}
+ addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;show()});
+ if(ios)show();
+ var h=$("#iosHint");$("#iosOk")&&$("#iosOk").addEventListener("click",function(){h.hidden=true});
+ btns.forEach(function(b){b.addEventListener("click",function(){if(dp){dp.prompt();dp.userChoice.then(function(){dp=null;btns.forEach(function(x){x.hidden=true})})}else if(ios&&h){h.hidden=false}})});
+ addEventListener("appinstalled",function(){btns.forEach(function(x){x.hidden=true})});
+})();
 })();
