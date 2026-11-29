@@ -87,10 +87,13 @@ def index():
 <p class="lead">Das Portal nur für Berufskraftfahrer. Jede Stelle zeigt sofort, was für Fahrer zählt: Führerschein, Tour, Heimkehr, Fahrzeug. Bewerben in 60 Sekunden – ohne Konto, in 6 Sprachen.</p>
 <div class="lic"><p>Welchen Führerschein hast du?</p><div class="chips" id="licChips">{"".join(f'<button class="chip" type="button" aria-pressed="false" data-lic="{k}">{k}</button>' for k in ["B","C1","C","CE","D","DE","ADR","Code 95"])}</div></div>
 <div class="ctas"><a class="btn y" href="#jobs">Passende Jobs zeigen →</a><a class="btn o" href="arbeitgeber.html">Ich suche Fahrer</a></div>
-<div class="stats"><div><b id="cntJobs">{stats_jobs}</b><span>offene Stellen</span></div><div><b>60 s</b><span>zur Bewerbung</span></div><div><b>0 €</b><span>für Fahrer</span></div></div>
+<div class="stats"><div><b id="cntJobs" data-count="{stats_jobs}">{stats_jobs}</b><span>offene Stellen</span></div><div><b>60 s</b><span>zur Bewerbung</span></div><div><b>0 €</b><span>für Fahrer</span></div></div>
 </div></section>
 <div class="tickwrap" aria-hidden="true"><div class="tick"><div>{"".join(f"<span>{t}</span>" for t in ["NUR FAHRER","LKW CE","BUS D/DE","ZUSTELLUNG","CODE 95","ADR","EU + WESTBALKAN","BEWERBEN IN 60 SEKUNDEN","KEIN KONTO","DIREKT ZUM ARBEITGEBER"]*2)}</div></div></div>
 
+<section class="cats-s" style="padding-bottom:0"><div class="w"><div class="cats">
+{"".join(f'<button type="button" class="cat rv" data-go="{k}"><video muted loop playsinline preload="none" poster="{MEDIA}{v}.jpg" data-src="{MEDIA}{v}.mp4"></video><span class="cn" data-cnt="{k}">0</span><b>{t}</b><i>{s}</i><span class="ar">Stellen ansehen →</span></button>' for k,v,t,s in [("lkw","lkw","LKW","C · CE · Code 95"),("bus","bus","Bus","D · DE · Linie & Reise"),("zustellung","zustell","Zustellung","B · Kurier & Paket")])}
+</div></div></section>
 <section id="jobs"><div class="w">
 <div class="eye rv">Aktuelle Stellen</div><h2 class="rv">Finde deinen <em>nächsten Bock.</em></h2>
 <div class="bar rv"><div class="seg" id="cat" role="group" aria-label="Kategorie"><button aria-pressed="true" data-c="">Alle</button><button aria-pressed="false" data-c="lkw">LKW</button><button aria-pressed="false" data-c="bus">Bus</button><button aria-pressed="false" data-c="zustellung">Zustellung</button></div>
@@ -145,8 +148,13 @@ def pricing():
 <div class="pz"><b>{k["preis"]} €</b><s>{k["regulaer"]} €</s><span>einmalig</span></div><ul>{feats}</ul>
 <a class="btn {'y' if key=='plus' else 'o'}" href="arbeitgeber.html?paket={key}#anzeige">{k["name"]} wählen</a></div>'''
     a = p["abo"]
-    out += f'''</div><div class="abo rv"><div><span class="eye">Fahrer-Pool</span><h3 style="font-size:clamp(30px,3.6vw,46px)">{a["name"]}</h3><p class="lead" style="margin-top:12px">{a["kurz"]}</p></div>
-<div><div class="pk" style="background:transparent;border:0;padding:0"><div class="pz"><b>{a["preis"]} €</b><s>{a["regulaer"]} €</s><span>pro Monat</span></div><ul>{"".join(f"<li>{E(f)}</li>" for f in a["features"])}</ul><a class="btn y" href="arbeitgeber.html?paket=abo#anzeige">Fahrer-Pool buchen</a></div></div></div>
+    out += f'''</div><div class="abo rv"><div class="abo-l"><span class="tag">Abo für Arbeitgeber</span><h3>Fahrer finden, <em>bevor andere es tun.</em></h3><p class="lead">{a["kurz"]}</p>
+<div class="bp-stack" aria-label="Beispiel eines Blindprofils">
+<div class="bp b3" aria-hidden="true"></div><div class="bp b2" aria-hidden="true"></div>
+<div class="bp b1"><div class="bp-h"><span class="bp-id">Fahrer B-0417</span><span class="bp-ex">Beispiel</span></div>
+<div class="bp-g"><div><small>Führerschein</small><b>CE · Code 95</b></div><div><small>Erfahrung</small><b>8 Jahre</b></div><div><small>Deutsch</small><b>A2</b></div><div><small>Region</small><b>Polen</b></div></div>
+<div class="bp-f"><div class="ring" style="--p:92"><span>92 %</span></div><p>Passt zu Ihrer Stelle:<br><b>Nahverkehr · Planensattel</b></p></div></div></div></div>
+<div class="abo-r"><span class="nm">{a["name"]}</span><div class="pz"><b>{a["preis"]} €</b><s>{a["regulaer"]} €</s><span>pro Monat</span></div><ul>{"".join(f"<li>{E(f)}</li>" for f in a["features"])}</ul><a class="btn y" href="arbeitgeber.html?paket=abo#anzeige">Fahrer-Pool buchen</a></div></div>
 <p class="vat rv">{E(CFG["preishinweis"])}</p>'''
     return out
 

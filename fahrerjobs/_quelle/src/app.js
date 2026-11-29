@@ -79,4 +79,16 @@ var pb=$("#pbox");
 if(pb){var k=Q.get("paket")||"",P=(window.PREISE||{})[k],L=(window.PAY||{})[k];
  if(P&&L){pb.innerHTML='<a class="btn y" href="'+L+'">'+P.name+' jetzt bezahlen – '+P.preis+' € →</a>'}
  else{$("#pmsg").textContent="Ihre Anzeige ist bei uns angekommen. Sie erhalten den Zahlungslink"+(P?" für das Paket „"+P.name+"“":"")+" in Kürze per E-Mail – die Freischaltung erfolgt nach Zahlungseingang."}}
+
+/* Kategorie-Videos, Zähler, Spotlight */
+(function(){
+ var cats=$$(".cat");if(cats.length){
+  var J=(window.JOBS||[]).filter(function(j){return!j.online_bis||new Date(j.online_bis+"T23:59:59")>=new Date()});
+  cats.forEach(function(c){var k=c.dataset.go,n=J.filter(function(j){return j.kategorie===k}).length;var s=c.querySelector(".cn");s&&(s.textContent=n);
+   c.addEventListener("click",function(){var b=$('#cat button[data-c="'+k+'"]');b&&b.click();var t=$("#jobs");t&&t.scrollIntoView({behavior:"smooth"})})});
+  var red=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(!red&&"IntersectionObserver"in window){var vo=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;if(e.isIntersecting){if(!v.src)v.src=v.dataset.src;var p=v.play();p&&p.catch(function(){})}else v.pause()})},{threshold:.35});cats.forEach(function(c){vo.observe(c.querySelector("video"))})}}
+ $$("[data-count]").forEach(function(el){var t=+el.dataset.count,s=null;if(!t)return;function f(ts){s=s||ts;var p=Math.min((ts-s)/900,1);el.textContent=Math.round(t*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)}requestAnimationFrame(f)});
+ document.addEventListener("pointermove",function(e){var el=e.target.closest&&e.target.closest(".job,.pk");if(!el)return;var r=el.getBoundingClientRect();el.style.setProperty("--mx",(e.clientX-r.left)+"px");el.style.setProperty("--my",(e.clientY-r.top)+"px")},{passive:true});
+})();
 })();
