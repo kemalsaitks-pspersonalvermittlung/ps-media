@@ -72,7 +72,7 @@ firma:{k:'Fahrerjobs direkt',h:'Fahrer selbst finden? Stellenanzeige aufgeben.',
 function band(t){var s=document.createElement('section');s.className='psx-fjb';s.innerHTML='<div class="w"><div><div class="k">'+t.k+'</div><h3>'+t.h+'</h3><p>'+t.p+'</p></div><a class="btn solid" href="'+t.u+'">'+t.b+' →</a></div>';return s}
 function f(){var r=document.querySelector('.psx-root');if(!r||r.querySelector('.psx-fjl'))return;
 var l=r.querySelector('nav .links');if(l){var a=document.createElement('a');a.className='psx-fjl';a.href=U;a.textContent='Fahrerjobs';var k=l.querySelector('a[href$="/kontakt"]');l.insertBefore(a,k||null)}
-var fl=r.querySelector('footer .fl');if(fl){var b=document.createElement('a');b.href=U;b.textContent='Fahrerjobs-Portal';var i=fl.querySelector('a[href$="/impressum"]');fl.insertBefore(b,i||null)}
+var fl=r.querySelector('footer .fl'),b=document.createElement('a');b.href=U;b.textContent='Fahrerjobs-Portal';if(fl){var i=fl.querySelector('a[href$="/impressum"]');fl.insertBefore(b,i||null)}else{var im=r.querySelector('footer a[href$="/impressum"]');if(im){im.parentNode.insertBefore(b,im);im.parentNode.insertBefore(document.createTextNode(' · '),im)}}
 var p=location.pathname.replace(/\/+$/,''),t=null;if(/^\/(lkw-fahrer|busfahrer)$/.test(p)||p===''){t=T.fahrer}else if(p==='/fuer-unternehmen'){t=T.firma}
 if(t){var ft=r.querySelector('footer'),j=p===''?r.querySelector('#jobs'):null;if(j&&j.parentNode){j.parentNode.insertBefore(band(t),j.nextSibling)}else if(ft){ft.parentNode.insertBefore(band(t),ft)}}}
 if(document.readyState!='loading')setTimeout(f,0);else document.addEventListener('DOMContentLoaded',function(){setTimeout(f,0)})})();</script>
