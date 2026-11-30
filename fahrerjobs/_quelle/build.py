@@ -220,7 +220,7 @@ def arbeitgeber():
 <h1>Fahrer finden.<br><em>Ohne Umwege.</em></h1><p class="lead" style="margin-top:22px">Ihre Anzeige erreicht ausschließlich Berufskraftfahrer aus der EU und dem Westbalkan. Kein Streuverlust, keine Bürobewerber.</p></div></section>
 <section style="padding-top:20px"><div class="w"><div class="steps">
 <div class="rv"><h3>Anzeige ausfüllen</h3><p>Stellentitel, Ort, Führerschein, Tour – in 3 Minuten. Logo hochladen, fertig.</p></div>
-<div class="rv"><h3>Bezahlen</h3><p>Sofort per Karte, Apple Pay, Google Pay oder PayPal. Rechnung kommt per E-Mail.</p></div>
+<div class="rv"><h3>Bezahlen</h3><p>Sofort per Kreditkarte, Apple Pay oder Klarna – oder per Überweisung nach Rechnung.</p></div>
 <div class="rv"><h3>Online & gestreut</h3><p>Wir prüfen kurz und schalten frei – inklusive Google for Jobs. Passende Fahrer schlagen wir Ihnen aktiv vor.</p></div>
 </div></div></section>
 <section style="padding-top:0"><div class="w"><div class="eye rv">Sicher buchen</div><h2 class="rv">Klare Regeln. <em>Kein Kleingedrucktes.</em></h2>
@@ -229,7 +229,7 @@ def arbeitgeber():
 <details><summary>Kann ich stornieren?</summary><p>Ja – vor der Freischaltung jederzeit, Sie erhalten den vollen Betrag zurück. Lehnen wir eine Anzeige ab, erstatten wir ebenfalls vollständig.</p></details>
 <details><summary>Stelle schon besetzt – was nun?</summary><p>Eine kurze E-Mail genügt, wir nehmen die Anzeige kostenlos offline. Nach der Freischaltung wird die Restlaufzeit nicht erstattet.</p></details>
 <details><summary>Verlängert sich meine Anzeige automatisch?</summary><p>Nein. Einzelanzeigen enden automatisch. Nur Abos (Fahrer-Pool, Spotlight) laufen monatlich weiter und sind jederzeit zum Monatsende kündbar.</p></details>
-<details><summary>Wie kann ich zahlen?</summary><p>Per Überweisung nach Rechnung – in Kürze zusätzlich per Kreditkarte, Apple Pay, Google Pay und PayPal. Die Rechnung kommt per E-Mail.</p></details>
+<details><summary>Wie kann ich zahlen?</summary><p>Direkt online per Kreditkarte (Visa, Mastercard), Apple Pay oder Klarna – oder per Überweisung nach Rechnung. Die Rechnung kommt per E-Mail.</p></details>
 <details><summary>Für wen ist das Angebot?</summary><p>Ausschließlich für Unternehmen. Für Fahrer ist Fahrerjobs direkt immer kostenlos.</p></details>
 </div>
 <p class="rv" style="margin-top:18px"><a class="btn o" href="zahlung.html">Alle Zahlungs- &amp; Erstattungsbedingungen →</a></p></div></section>
@@ -265,7 +265,7 @@ def arbeitgeber():
 <label class="file" style="margin-top:14px">Firmenlogo (PNG/JPG/SVG)<input type="file" name="Logo" accept=".png,.jpg,.jpeg,.svg,.webp"></label></div>
 <label class="cons"><input type="checkbox" name="AGB" value="akzeptiert" required><span>Ich akzeptiere die <a href="agb.html" target="_blank">AGB</a> sowie die <a href="zahlung.html" target="_blank">Zahlungs- und Erstattungsbedingungen</a> und habe die <a href="datenschutz.html" target="_blank">Datenschutzerklärung</a> gelesen. Ich handle als Unternehmen (§ 14 BGB).</span></label>
 <button class="btn y" type="submit">Weiter zur Zahlung →</button>
-<p class="note">Sichere Zahlung per Visa, Mastercard, Apple Pay, Google Pay oder PayPal.</p></form>
+<p class="note">Sichere Zahlung per Visa, Mastercard, Apple Pay oder Klarna.</p></form>
 </div></section></main>
 <script>window.PAY={json.dumps(CFG["zahlungslinks"])};window.PREISE={json.dumps(preise_js(),ensure_ascii=False)};</script>''' + foot()
 
