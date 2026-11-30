@@ -464,6 +464,7 @@ def build():
     # Sitemap + Job-Feed (für Jobbörsen)
     urls = ["", "arbeitgeber.html", "news.html", "zahlung.html", "visum/"] + [f"visum/{c['slug']}.html" for c in VIS["laender"]] + [f"{l}/" for l in LANGS[1:]] + [f"stellen/{j['id']}.html" for j in JOBS]
     open(f"{OUT}/sitemap.xml","w").write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+"".join(f"<url><loc>{SITE}{u}</loc></url>" for u in urls)+"</urlset>")
+    if os.environ.get("FJ_CNAME"): open(f"{OUT}/CNAME","w").write(os.environ["FJ_CNAME"].strip()+"\n")
     open(f"{OUT}/robots.txt","w").write(f"User-agent: *\nAllow: /\nDisallow: /danke-fahrer.html\nDisallow: /danke-arbeitgeber.html\nSitemap: {SITE}sitemap.xml\n")
     feed = '<?xml version="1.0" encoding="utf-8"?><source><publisher>Fahrerjobs direkt</publisher><publisherurl>'+SITE+'</publisherurl>'
     for j in JOBS:
