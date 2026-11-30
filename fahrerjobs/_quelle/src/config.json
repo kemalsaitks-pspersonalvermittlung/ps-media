@@ -58,10 +58,10 @@
   }
  },
  "zahlungslinks": {
-  "start": "",
-  "plus": "",
-  "premium": "",
-  "abo": ""
+  "start": "https://buy.stripe.com/5kQbJ11hO0XlfzK5ib33W00",
+  "plus": "https://buy.stripe.com/14AbJ15y46hFfzK11V33W01",
+  "premium": "https://buy.stripe.com/eVq8wPe4A6hF2MY3a333W02",
+  "abo": "https://buy.stripe.com/28E9AT3pW5dBcny3a333W03"
  },
  "werbung": {
   "start": "2027-01-01",
