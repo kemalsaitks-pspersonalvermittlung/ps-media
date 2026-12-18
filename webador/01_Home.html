@@ -346,4 +346,4 @@ var io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.targ
 <script>(function(){var end=new Date("2027-01-01T00:00:00+01:00"),now=new Date();document.querySelectorAll("[data-ends]").forEach(function(e){if(now>=new Date(e.dataset.ends))e.style.display="none"});var c=document.getElementById("akcd");if(c&&now<end){var d=Math.ceil((end-now)/864e5);c.textContent=d==1?"Nur noch heute":"Noch "+d+" Tage"}})();</script>
 
 
-</div><script>(function(){var r=document.currentScript.previousElementSibling;function f(){r.style.marginLeft='0px';var l=r.getBoundingClientRect().left;r.style.marginLeft=(-l)+'px'}f();addEventListener('load',f);addEventListener('resize',f);setTimeout(f,800)})();</script>
+</div><script>(function(){var r=document.currentScript.previousElementSibling;function f(){r.style.setProperty('width',document.documentElement.clientWidth+'px','important');r.style.marginLeft='0px';var l=r.getBoundingClientRect().left;r.style.marginLeft=(-l)+'px'}f();addEventListener('load',f);addEventListener('resize',f);setTimeout(f,800)})();</script>
